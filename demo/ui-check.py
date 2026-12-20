@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(800)
 
     title = page.text_content('#cd-hero .cd-hero-title') or ''
-    check('Hero shows the API title from the spec', 'Payments API' in title, title)
+    check('Hero shows the API title from the spec', 'Corner Café API' in title, title)
 
     # Swagger UI's own info block and servers bar are hidden
     info_visible = page.evaluate("(() => { const e = document.querySelector('#swagger-ui .information-container'); return !!e && e.offsetHeight > 0; })()")
@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     page.keyboard.press('Control+k')
     page.wait_for_timeout(200)
     check('Ctrl+K opens the search', page.is_visible('#cd-search'))
-    page.keyboard.type('reverse')
+    page.keyboard.type('ready')
     page.wait_for_timeout(200)
     page.keyboard.press('Enter')
     try:
@@ -77,13 +77,13 @@ with sync_playwright() as pw:
             .some(e => e.classList.contains('is-open') && e.offsetHeight > 0)""", timeout=5000)
         check('Search opens the endpoint (group expanded, endpoint open)', True)
     except Exception as e:
-        check('Search opens the endpoint (group expanded, endpoint open)', False, 'PUT /reverse not open and visible')
+        check('Search opens the endpoint (group expanded, endpoint open)', False, 'PUT /ready not open and visible')
     page.screenshot(path=os.path.join(shots, '2-search.png'))
 
     # Tag bar / launcher navigation opens a collapsed group
-    page.evaluate("document.querySelector('#cd-tagbar button[data-tag=\"accounts\"]').click()")
+    page.evaluate("document.querySelector('#cd-tagbar button[data-tag=\"menu\"]').click()")
     try:
-        page.wait_for_function("""() => { const h = [...document.querySelectorAll('#swagger-ui .opblock-tag')].find(e => e.getAttribute('data-tag') === 'accounts');
+        page.wait_for_function("""() => { const h = [...document.querySelectorAll('#swagger-ui .opblock-tag')].find(e => e.getAttribute('data-tag') === 'menu');
             return h && h.closest('.opblock-tag-section').querySelectorAll('.opblock').length > 0
                 && [...h.closest('.opblock-tag-section').querySelectorAll('.opblock')].some(o => o.offsetHeight > 0); }""", timeout=5000)
         check('Tag bar opens a collapsed group', True)

@@ -34,15 +34,15 @@ def build(out_path, swagger_js=None, swagger_preset=None, swagger_css=None, swag
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calendoc demo · Payments API</title>
-<meta name="claude:search" content="Interactive demo of Calendoc, a calendar-aware Swagger UI theme for Spring Boot. Shows a sample Payments API whose docs change with the date: seasons, Christmas, New Year, national days and more, each with its own logo and animation. A panel lets you time-travel to any date, pin a theme and switch animations between full page, header only and off.">
+<title>Calendoc demo · Corner Café API</title>
+<meta name="claude:search" content="Interactive demo of Calendoc, a calendar-aware Swagger UI theme for Spring Boot. Shows a sample coffee shop API whose docs change with the date: seasons, Christmas, New Year, national days and more, each with its own logo and animation. A panel lets you time-travel to any date, pin a theme and switch animations between full page, header only and off.">
 <link rel="icon" href="data:,">
 {head_css}
 <style>{read(ASSETS, 'calendoc.css')}</style>
 <style>{read(ROOT, 'demo/panel.css')}</style>
 </head>
 <body data-base="demo">
-{body.replace('{{title}}', 'Payments API').replace('{{base}}', 'demo')}
+{body.replace('{{title}}', 'Corner Café API').replace('{{base}}', 'demo')}
 {swagger_scripts}
 <script>window.CALENDOC_DEMO_THEMES = {themes};
 window.CALENDOC_DEMO_SPEC = {spec};</script>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calendoc demo · Payments API</title>
-<meta name="claude:search" content="Interactive demo of Calendoc, a calendar-aware Swagger UI theme for Spring Boot. Shows a sample Payments API whose docs change with the date: seasons, Christmas, New Year, national days and more, each with its own logo and animation. A panel lets you time-travel to any date, pin a theme and switch animations between full page, header only and off.">
+<title>Calendoc demo · Corner Café API</title>
+<meta name="claude:search" content="Interactive demo of Calendoc, a calendar-aware Swagger UI theme for Spring Boot. Shows a sample coffee shop API whose docs change with the date: seasons, Christmas, New Year, national days and more, each with its own logo and animation. A panel lets you time-travel to any date, pin a theme and switch animations between full page, header only and off.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.5/swagger-ui.css">
 <style>/* Calendoc — calendar-aware Swagger UI theme. Colors come from CSS variables set by calendoc.js. */
@@ -413,7 +413,7 @@ body.cd-hide-servers #swagger-ui .scheme-container .dialog-ux * { visibility: vi
 <header class="cd-header">
     <div class="cd-brand">
         <span class="cd-logo" id="cd-emblem" aria-hidden="true"></span>
-        <h1 class="cd-title">Payments API</h1>
+        <h1 class="cd-title">Corner Café API</h1>
     </div>
     <nav class="cd-actions" aria-label="Documentation tools">
         <div class="cd-links" id="cd-links"></div>
@@ -450,7 +450,7 @@ body.cd-hide-servers #swagger-ui .scheme-container .dialog-ux * { visibility: vi
 <nav class="cd-tagbar" id="cd-tagbar" aria-label="API areas"></nav>
 
 <section class="cd-hero" id="cd-hero">
-    <div class="cd-hero-main"><h2 class="cd-hero-title">Payments API</h2><p class="cd-hero-lead">Loading the API description…</p></div>
+    <div class="cd-hero-main"><h2 class="cd-hero-title">Corner Café API</h2><p class="cd-hero-lead">Loading the API description…</p></div>
 </section>
 <nav class="cd-launcher" id="cd-launcher" aria-label="Jump to an API area" hidden></nav>
 
@@ -491,78 +491,78 @@ body.cd-hide-servers #swagger-ui .scheme-container .dialog-ux * { visibility: vi
 window.CALENDOC_DEMO_SPEC = {
   "openapi": "3.0.3",
   "info": {
-    "title": "Payments API",
-    "version": "2.4.0",
-    "description": "Move money between accounts, reverse payments and calculate commissions — **in real time**.\n\n### What you can do\n- **Accounts**: open accounts and read balances\n- **Payments**: create, track and reverse transfers with idempotency keys\n- **Commissions**: price a transaction before you send it\n\n### Getting started\n1. Get a token from `POST /oauth/token` with your client credentials\n2. Send it as `Authorization: Bearer <token>`\n3. Add an `Idempotency-Key` header to every write\n\n| Environment | Base URL | Rate limit |\n|---|---|---|\n| Sandbox | `https://sandbox.api.example.com` | 50 req/s |\n| Production | `https://api.example.com` | 500 req/s |\n\n> All amounts are minor units (kuruş, cents). `1050` means 10.50.",
-    "contact": { "name": "Payments Team", "email": "payments-team@example.com", "url": "https://example.com/payments" },
+    "title": "Corner Café API",
+    "version": "1.3.0",
+    "description": "Browse the menu, order coffee and collect loyalty stamps, **while it's still hot**.\n\n### What you can do\n- **Menu**: drinks, pastries and today's specials\n- **Orders**: place, track and cancel orders\n- **Loyalty**: collect stamps; every tenth coffee is on the house\n\n### Getting started\n1. Get a token from `POST /oauth/token` with your client credentials\n2. Send it as `Authorization: Bearer <token>`\n3. Add an `Idempotency-Key` header when you place an order, so a double tap doesn't brew two lattes\n\n| Size | Volume | Shots |\n|---|---|---|\n| Small | 240 ml | 1 |\n| Medium | 360 ml | 2 |\n| Large | 480 ml | 3 |\n\n> Prices are in cents. `450` means 4.50.",
+    "contact": { "name": "Café Team", "email": "hello@corner-cafe.example", "url": "https://corner-cafe.example" },
     "license": { "name": "Apache 2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
-    "termsOfService": "https://example.com/terms"
+    "termsOfService": "https://corner-cafe.example/terms"
   },
   "servers": [
-    { "url": "https://sandbox.api.example.com", "description": "Sandbox" },
-    { "url": "https://api.example.com", "description": "Production" }
+    { "url": "https://sandbox.corner-cafe.example", "description": "Sandbox" },
+    { "url": "https://api.corner-cafe.example", "description": "Production" }
   ],
   "tags": [
-    { "name": "accounts", "description": "Customer accounts and balances" },
-    { "name": "payments", "description": "Transfers between accounts" },
-    { "name": "commissions", "description": "Fees for a transaction" }
+    { "name": "menu", "description": "Drinks, pastries and today's specials" },
+    { "name": "orders", "description": "Place, track and cancel orders" },
+    { "name": "loyalty", "description": "Stamps and rewards" }
   ],
   "paths": {
-    "/api/v1/accounts": {
-      "get": { "tags": ["accounts"], "summary": "List accounts", "operationId": "listAccounts",
-        "parameters": [{ "name": "customerId", "in": "query", "required": true, "schema": { "type": "string" } }],
-        "responses": { "200": { "description": "Accounts of the customer", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Account" } } } } } } },
-      "post": { "tags": ["accounts"], "summary": "Open a new account", "operationId": "openAccount",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OpenAccountRequest" } } } },
-        "responses": { "201": { "description": "Account opened", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } } } } }
+    "/api/v1/menu": {
+      "get": { "tags": ["menu"], "summary": "List the menu", "operationId": "listMenu",
+        "parameters": [{ "name": "category", "in": "query", "schema": { "type": "string", "enum": ["COFFEE", "TEA", "PASTRY", "COLD"] } }],
+        "responses": { "200": { "description": "Menu items", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MenuItem" } } } } } } }
     },
-    "/api/v1/accounts/{accountId}": {
-      "get": { "tags": ["accounts"], "summary": "Get account details", "operationId": "getAccount",
-        "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string" } }],
-        "responses": { "200": { "description": "The account", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } } }, "404": { "description": "Not found" } } }
+    "/api/v1/menu/{itemId}": {
+      "get": { "tags": ["menu"], "summary": "Get a menu item", "operationId": "getMenuItem",
+        "parameters": [{ "name": "itemId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The item", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MenuItem" } } } }, "404": { "description": "Not on the menu" } } }
     },
-    "/api/v1/accounts/{accountId}/balance": {
-      "get": { "tags": ["accounts"], "summary": "Get available balance", "operationId": "getBalance",
-        "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string" } }],
-        "responses": { "200": { "description": "Balance", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Balance" } } } } } }
+    "/api/v1/menu/specials": {
+      "get": { "tags": ["menu"], "summary": "Today's specials", "operationId": "getSpecials",
+        "responses": { "200": { "description": "Specials", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MenuItem" } } } } } } }
     },
-    "/api/v1/payments": {
-      "post": { "tags": ["payments"], "summary": "Create a payment", "operationId": "createPayment",
+    "/api/v1/orders": {
+      "post": { "tags": ["orders"], "summary": "Place an order", "operationId": "placeOrder",
         "parameters": [{ "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "format": "uuid" } }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentRequest" } } } },
-        "responses": { "201": { "description": "Payment accepted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } }, "409": { "description": "Duplicate idempotency key" } } },
-      "get": { "tags": ["payments"], "summary": "Search payments", "operationId": "searchPayments",
-        "parameters": [{ "name": "accountId", "in": "query", "schema": { "type": "string" } }, { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["PENDING", "COMPLETED", "REVERSED", "FAILED"] } }],
-        "responses": { "200": { "description": "Matching payments", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Payment" } } } } } } }
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderRequest" } } } },
+        "responses": { "201": { "description": "Order placed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } }, "409": { "description": "Duplicate idempotency key" } } },
+      "get": { "tags": ["orders"], "summary": "Search orders", "operationId": "searchOrders",
+        "parameters": [{ "name": "customerId", "in": "query", "schema": { "type": "string" } }, { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["BREWING", "READY", "PICKED_UP", "CANCELLED"] } }],
+        "responses": { "200": { "description": "Matching orders", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Order" } } } } } } }
     },
-    "/api/v1/payments/{paymentId}": {
-      "get": { "tags": ["payments"], "summary": "Get a payment", "operationId": "getPayment",
-        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
-        "responses": { "200": { "description": "The payment", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } } } },
-      "delete": { "tags": ["payments"], "summary": "Cancel a pending payment", "operationId": "cancelPayment", "deprecated": true,
-        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+    "/api/v1/orders/{orderId}": {
+      "get": { "tags": ["orders"], "summary": "Get an order", "operationId": "getOrder",
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The order", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } } } },
+      "delete": { "tags": ["orders"], "summary": "Cancel an order before it's brewed", "operationId": "cancelOrder", "deprecated": true,
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "204": { "description": "Cancelled" } } }
     },
-    "/api/v1/payments/{paymentId}/reverse": {
-      "put": { "tags": ["payments"], "summary": "Reverse a payment", "operationId": "reversePayment",
-        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
-        "responses": { "200": { "description": "Reversed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } } } }
+    "/api/v1/orders/{orderId}/ready": {
+      "put": { "tags": ["orders"], "summary": "Mark an order ready for pickup", "operationId": "markReady",
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Ready", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } } } }
     },
-    "/api/v1/commissions/calculate": {
-      "post": { "tags": ["commissions"], "summary": "Calculate commission for a transaction", "operationId": "calculateCommission",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentRequest" } } } },
-        "responses": { "200": { "description": "Commission", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Commission" } } } } } }
+    "/api/v1/loyalty/{customerId}": {
+      "get": { "tags": ["loyalty"], "summary": "Get a loyalty card", "operationId": "getLoyaltyCard",
+        "parameters": [{ "name": "customerId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The card", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoyaltyCard" } } } } } }
+    },
+    "/api/v1/loyalty/{customerId}/stamps": {
+      "post": { "tags": ["loyalty"], "summary": "Add a stamp", "operationId": "addStamp",
+        "parameters": [{ "name": "customerId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Stamp added", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoyaltyCard" } } } } } }
     }
   },
   "components": {
     "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } },
     "schemas": {
-      "Account": { "type": "object", "properties": { "id": { "type": "string", "example": "ACC-1001" }, "iban": { "type": "string", "example": "TR330006100519786457841326" }, "currency": { "type": "string", "example": "TRY" }, "status": { "type": "string", "enum": ["ACTIVE", "BLOCKED", "CLOSED"] } } },
-      "OpenAccountRequest": { "type": "object", "required": ["customerId", "currency"], "properties": { "customerId": { "type": "string" }, "currency": { "type": "string", "example": "TRY" } } },
-      "Balance": { "type": "object", "properties": { "available": { "type": "integer", "example": 125050 }, "blocked": { "type": "integer", "example": 0 }, "currency": { "type": "string", "example": "TRY" } } },
-      "PaymentRequest": { "type": "object", "required": ["from", "to", "amount"], "properties": { "from": { "type": "string", "example": "ACC-1001" }, "to": { "type": "string", "example": "ACC-2002" }, "amount": { "type": "integer", "example": 1050 }, "description": { "type": "string", "example": "Rent" } } },
-      "Payment": { "type": "object", "properties": { "id": { "type": "string", "example": "PAY-77" }, "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "REVERSED", "FAILED"] }, "amount": { "type": "integer", "example": 1050 }, "createdAt": { "type": "string", "format": "date-time" } } },
-      "Commission": { "type": "object", "properties": { "amount": { "type": "integer", "example": 250 }, "currency": { "type": "string", "example": "TRY" }, "rule": { "type": "string", "example": "EFT_STANDARD" } } }
+      "MenuItem": { "type": "object", "properties": { "id": { "type": "string", "example": "flat-white" }, "name": { "type": "string", "example": "Flat white" }, "category": { "type": "string", "enum": ["COFFEE", "TEA", "PASTRY", "COLD"] }, "price": { "type": "integer", "example": 450 }, "vegan": { "type": "boolean", "example": false } } },
+      "OrderRequest": { "type": "object", "required": ["customerId", "items"], "properties": { "customerId": { "type": "string", "example": "CUS-42" }, "items": { "type": "array", "items": { "$ref": "#/components/schemas/OrderLine" } }, "note": { "type": "string", "example": "Extra hot, please" } } },
+      "OrderLine": { "type": "object", "properties": { "itemId": { "type": "string", "example": "flat-white" }, "size": { "type": "string", "enum": ["SMALL", "MEDIUM", "LARGE"] }, "quantity": { "type": "integer", "example": 1 } } },
+      "Order": { "type": "object", "properties": { "id": { "type": "string", "example": "ORD-1001" }, "status": { "type": "string", "enum": ["BREWING", "READY", "PICKED_UP", "CANCELLED"] }, "total": { "type": "integer", "example": 900 }, "createdAt": { "type": "string", "format": "date-time" } } },
+      "LoyaltyCard": { "type": "object", "properties": { "customerId": { "type": "string", "example": "CUS-42" }, "stamps": { "type": "integer", "example": 7 }, "freeCoffeeIn": { "type": "integer", "example": 3 } } }
     }
   },
   "security": [{ "bearer": [] }]
@@ -696,7 +696,7 @@ window.CALENDOC_DEMO_SPEC = {
             search: true,
             links: st.links ? [
                 { type: 'teams', label: 'Teams channel', url: 'https://teams.microsoft.com/' },
-                { type: 'email', label: 'Mail the team', url: 'mailto:payments-team@example.com' },
+                { type: 'email', label: 'Mail the team', url: 'mailto:hello@corner-cafe.example' },
                 { type: 'github', label: 'Repository', url: 'https://github.com/Ozkan-Gunduz/calendoc' }
             ] : [],
             serversBar: false,
@@ -1032,11 +1032,20 @@ window.CALENDOC_DEMO_SPEC = {
         });
     }
 
+    /** A short, meaningful search hint: a keyword from an endpoint summary, e.g. "menu". */
     function sampleQuery(md) {
-        var t = md.tags[0];
-        if (!t || !t.ops.length) return 'get';
-        var words = (t.ops[0].summary || t.ops[0].path).split(/\s+/).slice(0, 2).join(' ');
-        return words.toLowerCase();
+        var stop = ['the', 'a', 'an', 'and', 'or', 'of', 'for', 'to', 'by', 'with', 'from', 'get', 'list', 'create',
+            'update', 'delete', 'add', 'set', 'new', 'all', 'your', 'its', 'before', 'after', 'into', 'out'];
+        for (var i = 0; i < md.tags.length; i++) {
+            var ops = md.tags[i].ops;
+            for (var j = 0; j < ops.length; j++) {
+                var words = (ops[j].summary || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\s-]/g, ' ').split(/\s+/)
+                    .filter(function (w) { return w.length > 3 && stop.indexOf(w) < 0; });
+                if (words.length) return words[words.length - 1];
+            }
+        }
+        var first = md.tags[0] && md.tags[0].ops[0];
+        return first ? first.path.split('/').filter(Boolean).pop().replace(/[{}]/g, '') : 'get';
     }
 
     function renderLauncher(el, md, opts) {
@@ -2208,7 +2217,7 @@ window.CALENDOC_DEMO_SPEC = {
             '  # date: ' + st.date + '   # only for demos\n' +
             '  links:\n' +
             '    - { type: teams, label: Teams channel, url: https://teams.microsoft.com/... }\n' +
-            '    - { type: email, label: Mail the team, url: payments-team@example.com }\n';
+            '    - { type: email, label: Mail the team, url: hello@corner-cafe.example }\n';
     }
 
     function apply() {

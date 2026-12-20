@@ -147,11 +147,20 @@
         });
     }
 
+    /** A short, meaningful search hint: a keyword from an endpoint summary, e.g. "menu". */
     function sampleQuery(md) {
-        var t = md.tags[0];
-        if (!t || !t.ops.length) return 'get';
-        var words = (t.ops[0].summary || t.ops[0].path).split(/\s+/).slice(0, 2).join(' ');
-        return words.toLowerCase();
+        var stop = ['the', 'a', 'an', 'and', 'or', 'of', 'for', 'to', 'by', 'with', 'from', 'get', 'list', 'create',
+            'update', 'delete', 'add', 'set', 'new', 'all', 'your', 'its', 'before', 'after', 'into', 'out'];
+        for (var i = 0; i < md.tags.length; i++) {
+            var ops = md.tags[i].ops;
+            for (var j = 0; j < ops.length; j++) {
+                var words = (ops[j].summary || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\s-]/g, ' ').split(/\s+/)
+                    .filter(function (w) { return w.length > 3 && stop.indexOf(w) < 0; });
+                if (words.length) return words[words.length - 1];
+            }
+        }
+        var first = md.tags[0] && md.tags[0].ops[0];
+        return first ? first.path.split('/').filter(Boolean).pop().replace(/[{}]/g, '') : 'get';
     }
 
     function renderLauncher(el, md, opts) {

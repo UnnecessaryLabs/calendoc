@@ -117,7 +117,7 @@
             '  # date: ' + st.date + '   # only for demos\n' +
             '  links:\n' +
             '    - { type: teams, label: Teams channel, url: https://teams.microsoft.com/... }\n' +
-            '    - { type: email, label: Mail the team, url: payments-team@example.com }\n';
+            '    - { type: email, label: Mail the team, url: hello@corner-cafe.example }\n';
     }
 
     function apply() {

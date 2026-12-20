@@ -126,7 +126,7 @@
             search: true,
             links: st.links ? [
                 { type: 'teams', label: 'Teams channel', url: 'https://teams.microsoft.com/' },
-                { type: 'email', label: 'Mail the team', url: 'mailto:payments-team@example.com' },
+                { type: 'email', label: 'Mail the team', url: 'mailto:hello@corner-cafe.example' },
                 { type: 'github', label: 'Repository', url: 'https://github.com/Ozkan-Gunduz/calendoc' }
             ] : [],
             serversBar: false,

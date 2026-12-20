@@ -149,21 +149,21 @@ the method mix at a glance.
 `Ctrl K` (`⌘ K` on a Mac) or `/` opens the search from anywhere. It matches method, path, summary,
 operationId and tag; arrow keys move, `Enter` opens the group, expands the endpoint and scrolls to it.
 
-<img src="docs/screenshots/feature-search.jpg" alt="Endpoint search palette with results for 'payment'" width="800">
+<img src="docs/screenshots/feature-search.jpg" alt="Endpoint search palette with results for 'order'" width="800">
 
 ### Controllers as cards
 
 Each controller (OpenAPI tag) is a card: its initial, name, description and a chip per HTTP method.
 The coloured strip on top is the same method mix as a bar.
 
-<img src="docs/screenshots/feature-groups.jpg" alt="The Payments controller opened, other controllers collapsed" width="800">
+<img src="docs/screenshots/feature-groups.jpg" alt="The orders controller opened, the others collapsed" width="800">
 
 ### A tag bar that follows you
 
 Scroll past the search and a bar with every controller sticks under the header, highlighting the one
 you are reading. The header's search button shows up at the same moment.
 
-<img src="docs/screenshots/feature-tagbar.jpg" alt="Sticky tag bar with Payments highlighted" width="800">
+<img src="docs/screenshots/feature-tagbar.jpg" alt="Sticky tag bar with orders highlighted" width="800">
 
 ### The header
 
@@ -307,10 +307,10 @@ calendoc:
       url: https://teams.microsoft.com/l/channel/...
     - type: email
       label: Mail the team
-      url: payments-team@example.com     # a bare address becomes mailto:
+      url: cafe-team@example.com         # a bare address becomes mailto:
     - type: github
       label: Repository
-      url: https://github.com/acme/payments
+      url: https://github.com/acme/cafe-api
 ```
 
 Only `http`, `https` and `mailto` links are accepted; anything else is dropped with a warning in the log.
