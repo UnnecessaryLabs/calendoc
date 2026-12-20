@@ -1,4 +1,7 @@
 /* Calendoc — calendar-aware Swagger UI theme. Colors come from CSS variables set by calendoc.js. */
+/* Calendoc is a light design (dark mode is on the roadmap). Say so, so a dark OS or a host page that
+   asks for dark controls doesn't paint white text on our white inputs and buttons. */
+html, :root, :root[data-theme] { color-scheme: light !important; }
 :root {
     --cd-primary: #1e4e79;
     --cd-accent: #5fa8d3;
@@ -294,7 +297,7 @@ body.cd-hide-servers #swagger-ui .scheme-container .dialog-ux * { visibility: vi
     box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
 }
 #cd-search-input {
-    box-sizing: border-box; width: 100%; border: 0; outline: 0;
+    box-sizing: border-box; width: 100%; border: 0; outline: 0; color: #1f2328; background: #fff;
     padding: 16px 18px; font: inherit; font-size: 16px;
     border-bottom: 1px solid #e6e8eb;
 }

@@ -13,6 +13,8 @@
 .cdd-panel.cdd-closed { width: auto; }
 .cdd-panel.cdd-closed > header { border-radius: 14px; gap: 12px; }
 .cdd-panel, .cdd-panel * { box-sizing: border-box; }
+.cdd-panel { color-scheme: light; }
+.cdd-panel button, .cdd-panel input, .cdd-panel select { color: #1f2328; }
 .cdd-body { padding: 12px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .cdd-row { display: grid; gap: 4px; }
 .cdd-row > span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; font-weight: 600; }
