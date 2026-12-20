@@ -9,10 +9,17 @@
         ['Christmas', '12-20'], ['New Year', '12-31'], ["Valentine's", '02-14'], ["Women's Day", '03-08'],
         ['23 Nisan', '04-23'], ['19 Mayıs', '05-19'], ['30 Ağustos', '08-30'], ['29 Ekim', '10-29'], ['10 Kasım', '11-10'],
         ['4th of July', '07-04'], ['Halloween', '10-31'], ['Thanksgiving', 'thanksgiving'],
+        ['14 juillet', '07-14'], ['Koningsdag', 'kingsday'], ['St Patrick', '03-17'], ['17. mai', '05-17'],
+        ['Canada Day', '07-01'], ['Día de Muertos', '11-02'], ['7 de Setembro', '09-07'],
         ['Winter', '01-20'], ['Spring', '04-15'], ['Summer', '07-20'], ['Autumn', '10-05']
     ];
 
     function year() { return parseInt(st.date.slice(0, 4), 10); }
+    function kingsDay(y) {
+        var d = new Date(Date.UTC(y, 3, 27));
+        if (d.getUTCDay() === 0) d.setUTCDate(26);
+        return d.toISOString().slice(0, 10);
+    }
     function thanksgiving(y) {
         var d = new Date(Date.UTC(y, 10, 1));
         d.setUTCDate(1 + ((4 - d.getUTCDay() + 7) % 7) + 21);
@@ -33,7 +40,7 @@
         '<option value="system">System UI (default, no download)</option><option value="inter">Inter</option>' +
         '<option value="jakarta">Plus Jakarta Sans</option><option value="plex">IBM Plex Sans</option><option value="nunito">Nunito</option></select></div>' +
         '<div class="cdd-row"><span>Hemisphere</span><div class="cdd-seg" id="cdd-hemi"><button data-v="north">North</button><button data-v="south">South</button></div></div>' +
-        '<div class="cdd-row"><span>National days</span><div class="cdd-seg cdd-multi" id="cdd-countries"><button data-v="TR">TR</button><button data-v="US">US</button></div></div>' +
+        '<div class="cdd-row"><span>National days</span><div class="cdd-seg cdd-multi" id="cdd-countries"><button data-v="TR">Türkiye</button><button data-v="EUROPE">Europe</button><button data-v="AMERICAS">Americas</button></div></div>' +
         '<details><summary>application.yml</summary><pre id="cdd-yaml"></pre><button type="button" id="cdd-copy">Copy</button></details>' +
         '</div>';
     document.body.appendChild(panel);
@@ -48,6 +55,7 @@
             var now = new Date();
             if (!j[1]) st.date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
             else if (j[1] === 'thanksgiving') st.date = thanksgiving(year());
+            else if (j[1] === 'kingsday') st.date = kingsDay(year());
             else st.date = year() + '-' + j[1];
             st.theme = 'auto';
             apply();
@@ -60,7 +68,7 @@
         sel.textContent = '';
         sel.appendChild(new Option('Auto: by date (default)', 'auto'));
         demo.themes.forEach(function (t) {
-            if (t.country && st.countries.indexOf(t.country) < 0) return;
+            if (t.country && !demo.isEnabled(t.country)) return;
             sel.appendChild(new Option('Pinned: ' + t.name + (t.country ? ' (' + t.country + ')' : ''), t.id));
         });
         sel.value = st.theme;
@@ -90,7 +98,7 @@
     var syncCountries = seg('cdd-countries', function () { return st.countries; }, function (v) {
         var i = st.countries.indexOf(v);
         if (i >= 0) st.countries.splice(i, 1); else st.countries.push(v);
-        if (st.theme !== 'auto' && demo.themes.some(function (t) { return t.id === st.theme && t.country && st.countries.indexOf(t.country) < 0; })) st.theme = 'auto';
+        if (st.theme !== 'auto' && demo.themes.some(function (t) { return t.id === st.theme && t.country && !demo.isEnabled(t.country); })) st.theme = 'auto';
     }, true);
 
     $('cdd-date').addEventListener('change', function (e) { if (e.target.value) { st.date = e.target.value; apply(); } });

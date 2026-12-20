@@ -7,7 +7,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.Objects;
 
 /** Decides whether a theme is active on a given date. */
-public sealed interface DateRule permits DateRule.Fixed, DateRule.NthWeekday {
+public sealed interface DateRule permits DateRule.Fixed, DateRule.NthWeekday, DateRule.Observed {
 
     boolean matches(LocalDate date);
 
@@ -26,6 +26,14 @@ public sealed interface DateRule permits DateRule.Fixed, DateRule.NthWeekday {
     /** The n-th weekday of a month, e.g. 4th Thursday of November. Use ordinal -1 for "last". */
     static NthWeekday nthWeekday(int month, int ordinal, DayOfWeek dayOfWeek) {
         return new NthWeekday(month, ordinal, dayOfWeek, 0, 0);
+    }
+
+    /**
+     * A fixed day that moves when it falls on a given weekday, e.g. Dutch King's Day:
+     * 04-27, or 04-26 when the 27th is a Sunday ({@code observed("04-27", SUNDAY, -1)}).
+     */
+    static Observed observed(String monthDay, DayOfWeek ifFallsOn, int shiftDays) {
+        return new Observed(parse(monthDay), ifFallsOn, shiftDays);
     }
 
     private static MonthDay parse(String value) {
@@ -93,6 +101,32 @@ public sealed interface DateRule permits DateRule.Fixed, DateRule.NthWeekday {
         @Override
         public int lengthInDays() {
             return daysBefore + daysAfter + 1;
+        }
+    }
+
+    record Observed(MonthDay day, DayOfWeek ifFallsOn, int shiftDays) implements DateRule {
+        public Observed {
+            Objects.requireNonNull(day);
+            Objects.requireNonNull(ifFallsOn);
+        }
+
+        @Override
+        public boolean matches(LocalDate date) {
+            for (int yearOffset = -1; yearOffset <= 1; yearOffset++) {
+                if (date.equals(observedIn(date.getYear() + yearOffset))) return true;
+            }
+            return false;
+        }
+
+        LocalDate observedIn(int year) {
+            if (!day.isValidYear(year)) return null;
+            LocalDate d = day.atYear(year);
+            return d.getDayOfWeek() == ifFallsOn ? d.plusDays(shiftDays) : d;
+        }
+
+        @Override
+        public int lengthInDays() {
+            return 1;
         }
     }
 }

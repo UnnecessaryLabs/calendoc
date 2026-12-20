@@ -123,21 +123,40 @@
         return cfg.pinned ? 'Auto (by date)' : 'Auto · ' + cfg.theme.name;
     }
 
+    var regionNames = null;
+    function countryName(code) {
+        try {
+            if (!regionNames && window.Intl && Intl.DisplayNames) regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+            return (regionNames && regionNames.of(code)) || code;
+        } catch (e) { return code; }
+    }
+
     function buildThemePicker(cfg) {
         var picker = $('cd-theme-picker');
         if (!cfg.themeSwitcher) { picker.hidden = true; return; }
         var select = $('cd-theme-select');
         select.textContent = '';
         select.appendChild(new Option(autoLabel(cfg), 'auto'));
-        var groups = { season: el('optgroup'), holiday: el('optgroup') };
-        groups.season.label = 'Seasons';
-        groups.holiday.label = 'Special days';
+        // Seasons, global special days, then one group per country (sorted by country name)
+        var seasons = el('optgroup'), special = el('optgroup'), byCountry = {};
+        seasons.label = 'Seasons';
+        special.label = 'Special days';
         cfg.themes.forEach(function (t) {
-            var label = t.country ? t.name + ' (' + t.country + ')' : t.name;
-            (groups[t.kind] || groups.holiday).appendChild(new Option(label, t.id));
+            var opt = new Option(t.name, t.id);
+            if (t.kind === 'season') seasons.appendChild(opt);
+            else if (!t.country) special.appendChild(opt);
+            else (byCountry[t.country] = byCountry[t.country] || []).push(opt);
         });
-        select.appendChild(groups.season);
-        if (groups.holiday.children.length) select.appendChild(groups.holiday);
+        select.appendChild(seasons);
+        if (special.children.length) select.appendChild(special);
+        Object.keys(byCountry).map(function (code) { return { code: code, name: countryName(code) }; })
+            .sort(function (a, b) { return a.name.localeCompare(b.name); })
+            .forEach(function (c) {
+                var g = el('optgroup');
+                g.label = c.name;
+                byCountry[c.code].forEach(function (o) { g.appendChild(o); });
+                select.appendChild(g);
+            });
         select.value = cfg.pinned ? cfg.theme.id : 'auto';
         picker.hidden = false;
 

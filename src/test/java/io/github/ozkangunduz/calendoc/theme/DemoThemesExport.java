@@ -35,6 +35,10 @@ public final class DemoThemesExport {
         if (r instanceof DateRule.Fixed f) {
             return "{\"type\":\"fixed\",\"from\":" + q(md(f.from())) + ",\"to\":" + q(md(f.to())) + "}";
         }
+        if (r instanceof DateRule.Observed o) {
+            return "{\"type\":\"observed\",\"day\":" + q(md(o.day())) + ",\"ifOn\":" + o.ifFallsOn().getValue()
+                    + ",\"shift\":" + o.shiftDays() + "}";
+        }
         DateRule.NthWeekday n = (DateRule.NthWeekday) r;
         return "{\"type\":\"nth\",\"month\":" + n.month() + ",\"ordinal\":" + n.ordinal()
                 + ",\"dayOfWeek\":" + n.dayOfWeek().getValue()

@@ -27,6 +27,13 @@ public final class BuiltInThemes {
     }
 
     public static List<Theme> all() {
+        List<Theme> all = new java.util.ArrayList<>(core());
+        all.addAll(europe());
+        all.addAll(americas());
+        return List.copyOf(all);
+    }
+
+    private static List<Theme> core() {
         return List.of(
                 // ---- Seasons (northern-hemisphere dates; mirrored automatically for the south)
                 new Theme("winter", "Winter", SEASON, fixed("12-01", "02-29"), null, 0,
@@ -95,6 +102,85 @@ public final class BuiltInThemes {
                                 List.of("#e66a00", "#6a2c91", "#2b1838")),
                         List.of("leaves"))
         );
+    }
+
+    // ------------------------------------------------------------------ Europe
+    private static List<Theme> europe() {
+        return List.of(
+                national("de-unity-day", "Tag der Deutschen Einheit", day("10-03"), "DE",
+                        flag("#b00000", "#b00000", "#151515", "#fbf8f2", "#000000", "#dd0000", "#ffcc00"), "bunting", "confetti"),
+                national("fr-bastille-day", "Fête nationale (14 juillet)", day("07-14"), "FR",
+                        flag("#0055a4", "#ef4135", "#003a75", "#f5f8fc", "#0055a4", "#ffffff", "#ef4135"), "bunting", "fireworks"),
+                national("it-republic-day", "Festa della Repubblica", day("06-02"), "IT",
+                        flag("#008c45", "#cd212a", "#00592b", "#f5faf6", "#008c45", "#ffffff", "#cd212a"), "bunting", "confetti"),
+                national("es-national-day", "Fiesta Nacional de España", day("10-12"), "ES",
+                        flag("#aa151b", "#d29b00", "#7a0f13", "#fdf8ee", "#aa151b", "#f1bf00"), "bunting", "confetti"),
+                national("pt-portugal-day", "Dia de Portugal", day("06-10"), "PT",
+                        flag("#046a38", "#da291c", "#034a27", "#f4faf6", "#046a38", "#da291c", "#ffe900"), "bunting", "confetti"),
+                national("nl-kings-day", "Koningsdag", DateRule.observed("04-27", DayOfWeek.SUNDAY, -1), "NL",
+                        flag("#e66b00", "#21468b", "#9c4700", "#fff7ef", "#ff7f00", "#ae1c28", "#ffffff", "#21468b"), "bunting", "confetti"),
+                national("be-national-day", "Nationale feestdag / Fête nationale", day("07-21"), "BE",
+                        flag("#c8102e", "#e0b400", "#151515", "#fdfbf0", "#000000", "#fdda24", "#ef3340"), "bunting", "fireworks"),
+                national("ie-st-patricks-day", "St Patrick's Day", day("03-17"), "IE",
+                        flag("#169b62", "#ff883e", "#0d6b42", "#f2faf5", "#169b62", "#ffffff", "#ff883e"), "bunting", "confetti"),
+                new Theme("gb-bonfire-night", "Bonfire Night", HOLIDAY, day("11-05"), "GB", SPECIAL_DAY,
+                        flag("#c8102e", "#f4a300", "#012169", "#f4f6fb", "#ffd166", "#ef476f", "#ffffff", "#f4a300"),
+                        List.of("season", "fireworks")),
+                national("pl-constitution-day", "Święto Konstytucji 3 Maja", day("05-03"), "PL",
+                        flag("#dc143c", "#dc143c", "#9e0e2b", "#fdf5f7", "#ffffff", "#dc143c"), "bunting", "confetti"),
+                national("pl-independence-day", "Narodowe Święto Niepodległości", day("11-11"), "PL",
+                        flag("#dc143c", "#dc143c", "#9e0e2b", "#fdf5f7", "#ffffff", "#dc143c"), "bunting", "confetti"),
+                national("se-national-day", "Sveriges nationaldag", day("06-06"), "SE",
+                        flag("#006aa7", "#d9a900", "#004b78", "#f3f8fc", "#006aa7", "#fecc02"), "bunting", "confetti"),
+                national("no-constitution-day", "Grunnlovsdagen (17. mai)", day("05-17"), "NO",
+                        flag("#ba0c2f", "#00205b", "#00205b", "#fbf5f7", "#ba0c2f", "#ffffff", "#00205b"), "bunting", "confetti"),
+                national("dk-constitution-day", "Grundlovsdag", day("06-05"), "DK",
+                        flag("#c8102e", "#c8102e", "#8e0b20", "#fdf5f6", "#c8102e", "#ffffff"), "bunting", "confetti"),
+                // a dignified day: candles in windows, no fireworks
+                national("fi-independence-day", "Itsenäisyyspäivä", day("12-06"), "FI",
+                        flag("#002f6c", "#5b8fd6", "#002f6c", "#f3f6fb", "#ffffff", "#002f6c"), "season"),
+                national("at-national-day", "Nationalfeiertag", day("10-26"), "AT",
+                        flag("#c8102e", "#c8102e", "#8e0b20", "#fdf5f6", "#c8102e", "#ffffff"), "bunting", "confetti"),
+                national("ch-national-day", "Bundesfeier / Fête nationale", day("08-01"), "CH",
+                        flag("#da291c", "#da291c", "#9c1d14", "#fdf5f4", "#da291c", "#ffffff"), "bunting", "fireworks"),
+                national("gr-independence-day", "Ημέρα της Ανεξαρτησίας", day("03-25"), "GR",
+                        flag("#0d5eaf", "#0d5eaf", "#084283", "#f3f7fc", "#0d5eaf", "#ffffff"), "bunting", "confetti")
+        );
+    }
+
+    // ------------------------------------------------------------------ Americas (US is in core())
+    private static List<Theme> americas() {
+        return List.of(
+                national("ca-canada-day", "Canada Day", day("07-01"), "CA",
+                        flag("#d80621", "#d80621", "#9b0418", "#fdf5f6", "#d80621", "#ffffff"), "bunting", "fireworks"),
+                new Theme("ca-thanksgiving", "Thanksgiving (Canada)", HOLIDAY,
+                        nthWeekday(10, 2, DayOfWeek.MONDAY).around(1, 0), "CA", NATIONAL,
+                        new Palette("#9c4a1a", "#d4a017", "#fbf5ec", "#ffffff", "#33200f", "#5e2c0e",
+                                List.of("#d4a017", "#9c4a1a", "#d80621")),
+                        List.of("leaves")),
+                national("mx-independence-day", "Día de la Independencia", fixed("09-15", "09-16"), "MX",
+                        flag("#006847", "#ce1126", "#004a33", "#f4faf7", "#006847", "#ffffff", "#ce1126"), "bunting", "fireworks"),
+                new Theme("mx-day-of-the-dead", "Día de Muertos", HOLIDAY, fixed("11-01", "11-02"), "MX", NATIONAL,
+                        new Palette("#d9480f", "#7b2cbf", "#fff8f0", "#ffffff", "#2b1a10", "#4a1f6e",
+                                List.of("#f28c28", "#ffb703", "#e85d04", "#c77dff")),
+                        List.of("petals")),
+                national("br-independence-day", "Dia da Independência", day("09-07"), "BR",
+                        flag("#009c3b", "#002776", "#006b29", "#f3faf5", "#009c3b", "#ffdf00", "#002776"), "bunting", "confetti"),
+                national("ar-may-revolution", "Revolución de Mayo", day("05-25"), "AR",
+                        flag("#4a8fd1", "#e2a10a", "#2a6aa8", "#f3f8fd", "#74acdf", "#ffffff", "#f6b40e"), "bunting", "confetti"),
+                national("ar-independence-day", "Día de la Independencia", day("07-09"), "AR",
+                        flag("#4a8fd1", "#e2a10a", "#2a6aa8", "#f3f8fd", "#74acdf", "#ffffff", "#f6b40e"), "bunting", "confetti")
+        );
+    }
+
+    private static Theme national(String id, String name, DateRule rule, String country, Palette palette,
+                                  String... effects) {
+        return new Theme(id, name, HOLIDAY, rule, country, NATIONAL, palette, List.of(effects));
+    }
+
+    /** Palette from a flag: the flag's colours drive the pennants, confetti and fireworks. */
+    private static Palette flag(String primary, String accent, String header, String background, String... flagColors) {
+        return new Palette(primary, accent, background, "#ffffff", "#1f2328", header, List.of(flagColors));
     }
 
     private static Palette turkishRed() {

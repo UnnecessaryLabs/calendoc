@@ -44,6 +44,7 @@ starting with a wall of description, then a servers bar, *then* (eventually) you
 - [Quick start](#quick-start)
 - [A tour](#a-tour)
 - [Themes](#themes)
+  - [National days](#national-days)
 - [Animations](#animations)
 - [Configuration reference](#configuration-reference)
 - [Recipes](#recipes)
@@ -189,7 +190,8 @@ schemes), the theme picker, and the animation switch.
    (Christmas is `[season, santa]`: snow in Istanbul, the surfer in Sydney, the sleigh in both).
 3. If two special days match, the higher priority wins, then the shorter one.
 
-Global days are always on. National days are switched on per country with `calendoc.countries`.
+Global days are always on. National days are switched on with `calendoc.countries`, using country
+codes, regions, or both (see [National days](#national-days)).
 
 ### Gallery
 
@@ -199,6 +201,35 @@ Global days are always on. National days are switched on per country with `calen
 | **Summer** · Jun – Aug · surfer in the header, beach things floating up<br><img src="docs/screenshots/summer.jpg" width="420"> | **Autumn** · Sep – Nov · leaves<br><img src="docs/screenshots/autumn.jpg" width="420"> |
 | **Christmas** · Dec 15 – 26 · season + sleigh<br><img src="docs/screenshots/christmas.jpg" width="420"> | **New Year** · Dec 31 – Jan 1 · season + fireworks<br><img src="docs/screenshots/new-year.jpg" width="420"> |
 | **Valentine's Day** · Feb 13 – 14 · hearts<br><img src="docs/screenshots/valentines-day.jpg" width="420"> | **International Women's Day** · Mar 8 · petals<br><img src="docs/screenshots/womens-day.jpg" width="420"> |
+
+### National days
+
+24 countries, 33 days, one setting. Mix ISO country codes and regions as you like:
+
+```yaml
+calendoc:
+  countries: [TR, EUROPE]        # Türkiye plus 17 European countries
+# countries: [AMERICAS]          # US, Canada, Mexico, Brazil, Argentina
+# countries: [ALL]               # everything Calendoc knows
+```
+
+| Region | Countries |
+|---|---|
+| `EUROPE` | AT, BE, CH, DE, DK, ES, FI, FR, GB, GR, IE, IT, NL, NO, PL, PT, SE |
+| `NORTH_AMERICA` | CA, MX, US |
+| `SOUTH_AMERICA` | AR, BR |
+| `LATIN_AMERICA` | AR, BR, MX |
+| `AMERICAS` | AR, BR, CA, MX, US |
+| `ALL` | every country above, plus any in your own themes |
+
+Türkiye (`TR`) isn't in a region: add it by its code. Region names are case-insensitive, and
+`north-america` works as well as `NORTH_AMERICA`.
+
+Every national day gets its flag's colours, a badge inspired by the flag, and a garland of pennants
+in those colours. Days of remembrance stay quiet: Finland's Independence Day keeps the season's snow
+and nothing more, and 10 Kasım has no animation at all.
+
+<img src="docs/national-days.png" alt="All national-day badges with their dates and theme ids" width="800">
 
 #### Türkiye (`countries: [TR]`)
 
@@ -218,9 +249,17 @@ no animations, out of respect for his memory. It takes precedence over every oth
 | **Independence Day** · Jul 3 – 4 · pennant garland + fireworks<br><img src="docs/screenshots/us-independence-day.jpg" width="420"> | **Thanksgiving** · 4th Thursday of November ± 1 day · leaves<br><img src="docs/screenshots/us-thanksgiving.jpg" width="420"> |
 | **Halloween** · Oct 30 – 31 · leaves<br><img src="docs/screenshots/us-halloween.jpg" width="420"> | |
 
+#### Europe and the Americas, a few of them
+
+| | |
+|:---:|:---:|
+| **Fête nationale** · FR · Jul 14<br><img src="docs/screenshots/fr-bastille-day.jpg" width="420"> | **Tag der Deutschen Einheit** · DE · Oct 3<br><img src="docs/screenshots/de-unity-day.jpg" width="420"> |
+| **Koningsdag** · NL · Apr 27 (26 if Sunday)<br><img src="docs/screenshots/nl-kings-day.jpg" width="420"> | **Canada Day** · CA · Jul 1<br><img src="docs/screenshots/ca-canada-day.jpg" width="420"> |
+| **Día de Muertos** · MX · Nov 1 – 2<br><img src="docs/screenshots/mx-day-of-the-dead.jpg" width="420"> | **Dia da Independência** · BR · Sep 7<br><img src="docs/screenshots/br-independence-day.jpg" width="420"> |
+
 Want your country's days in the box? [Pull requests are very welcome](#contributing).
 
-### Theme ids
+### Theme ids (seasons, global days, Türkiye, US)
 
 | Id | Kind | When | Country | Effects |
 |---|---|---|---|---|
@@ -242,6 +281,7 @@ Want your country's days in the box? [Pull requests are very welcome](#contribut
 | `us-halloween` | special day | Oct 30 – 31 | US | `leaves` |
 
 Season dates are for the northern hemisphere; `hemisphere: south` shifts them by six months.
+The ids of every other national day are on the [badge sheet](docs/national-days.png).
 
 ---
 
@@ -278,7 +318,7 @@ Everything is optional. All properties live under `calendoc.*`.
 | `theme` | `auto` | `auto` picks by date; a theme id pins it (`summer`, `tr-republic-day`, …) |
 | `hemisphere` | `north` | `south` mirrors the seasons |
 | `time-zone` | JVM zone | Decides what "today" is, e.g. `Europe/Istanbul` |
-| `countries` | `[]` | National days to switch on, ISO codes: `[TR, US]` |
+| `countries` | `[]` | National days to switch on: ISO codes and/or regions, e.g. `[TR, EUROPE]` |
 | `disabled-themes` | `[]` | Theme ids to switch off |
 | `theme-switcher` | `true` | Theme picker in the header (a visitor's pick lasts for their browser session) |
 | `animation` | `full` | `full`, `header` or `off` |
@@ -406,7 +446,7 @@ calendoc:
         effect-colors: ["#004b87", "#f5a800"]
     - id: mothers-day
       name: Mother's Day
-      country: US                # only when US is in calendoc.countries
+      country: US                # only when US (or a region with it) is in calendoc.countries
       month: 5
       ordinal: 2                 # 2nd ...
       day-of-week: SUNDAY        # ... Sunday of May. Use ordinal -1 for "last".
@@ -494,6 +534,7 @@ No. `disabled-themes: [christmas]`. We won't take it personally. Much.
 - `docs/demo/index.html` is a single-file demo on real Swagger UI. Rebuild it with
   `python3 demo/build.py` (run `DemoThemesExport` first if you changed `BuiltInThemes`).
   Turn on GitHub Pages for the `docs/` folder to publish it.
+- `python3 demo/badges.py` redraws the national-day badge sheet (`docs/national-days.png`).
 - `python3 demo/screenshots.py` takes a screenshot of every theme from a running app
   (needs [Playwright](https://playwright.dev/python/)).
 - `python3 demo/ui-check.py` checks every place where Calendoc relies on Swagger UI's page (hidden
@@ -513,8 +554,10 @@ No. `disabled-themes: [christmas]`. We won't take it personally. Much.
 
 Issues and pull requests are welcome.
 
-- **A national day:** add a `Theme` to `BuiltInThemes` with its ISO country code, a line in
-  `ThemeResolverTest`, and (optionally) a logo in `emblems.js`.
+- **A national day:** add a `Theme` to `BuiltInThemes` with its ISO country code (the `national(...)`
+  and `flag(...)` helpers do most of the work), a line in `ThemeResolverTest`, and a badge in
+  `emblems.js` (`flagBadge(...)` draws flag-style ones). New country? Add it to its `Region` and to
+  `REGIONS` in `demo/shim.js`.
 - **An effect:** add it to `effects.js` and list it in this README.
 - Run `mvn verify` before you push.
 

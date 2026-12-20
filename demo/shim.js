@@ -30,7 +30,7 @@
         state: {
             date: todayIso(),
             hemisphere: 'north',
-            countries: ['TR', 'US'],
+            countries: ['TR', 'EUROPE', 'AMERICAS'],
             theme: 'auto',
             animation: 'full',
             font: 'system',
@@ -54,6 +54,16 @@
         return d.getUTCMonth() === r.month - 1 ? d : null;
     }
     function matches(rule, date) {
+        if (rule.type === 'observed') {
+            for (var oy = -1; oy <= 1; oy++) {
+                var p = rule.day.split('-');
+                var d = new Date(Date.UTC(date.getUTCFullYear() + oy, p[0] - 1, +p[1]));
+                if (d.getUTCMonth() !== p[0] - 1) continue; // Feb 29 in a common year
+                if ((d.getUTCDay() || 7) === rule.ifOn) d.setUTCDate(d.getUTCDate() + rule.shift);
+                if (d.getTime() === date.getTime()) return true;
+            }
+            return false;
+        }
         if (rule.type === 'fixed') {
             var m = md(date), from = parseMd(rule.from), to = parseMd(rule.to);
             return from <= to ? (m >= from && m <= to) : (m >= from || m <= to);
@@ -67,6 +77,7 @@
         return false;
     }
     function length(rule) {
+        if (rule.type === 'observed') return 1;
         if (rule.type !== 'fixed') return rule.before + rule.after + 1;
         var d0 = new Date(Date.UTC(2024, 0, 1));
         var doy = function (s) { var p = s.split('-'); return (Date.UTC(2024, p[0] - 1, p[1]) - d0) / 864e5 + 1; };
@@ -74,9 +85,27 @@
         return b >= a ? b - a + 1 : 366 - a + b + 1;
     }
 
+    // same groups as io.github.ozkangunduz.calendoc.theme.Region
+    var REGIONS = {
+        EUROPE: ['AT', 'BE', 'CH', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'GR', 'IE', 'IT', 'NL', 'NO', 'PL', 'PT', 'SE'],
+        NORTH_AMERICA: ['CA', 'MX', 'US'],
+        SOUTH_AMERICA: ['AR', 'BR'],
+        LATIN_AMERICA: ['AR', 'BR', 'MX'],
+        AMERICAS: ['AR', 'BR', 'CA', 'MX', 'US']
+    };
+    function enabledCountries() {
+        var out = {}, all = false;
+        demo.state.countries.forEach(function (e) {
+            var k = String(e).toUpperCase().replace(/[- ]/g, '_');
+            if (k === 'ALL') all = true;
+            else if (REGIONS[k]) REGIONS[k].forEach(function (c) { out[c] = true; });
+            else out[k] = true;
+        });
+        return function (c) { return all || !!out[c]; };
+    }
     function active() {
-        var c = demo.state.countries;
-        return THEMES.filter(function (t) { return !t.country || c.indexOf(t.country) >= 0; });
+        var on = enabledCountries();
+        return THEMES.filter(function (t) { return !t.country || on(t.country); });
     }
     function season(date, list) {
         var d = new Date(date);
@@ -138,6 +167,7 @@
         };
     };
     demo.themes = THEMES;
+    demo.isEnabled = function (country) { return enabledCountries()(country); };
     demo.fonts = FONTS;
 
     // ---------- fake backend ----------

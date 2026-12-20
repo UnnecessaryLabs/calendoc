@@ -86,4 +86,46 @@ class ThemeResolverTest {
                 .extracting(ResolvedTheme::id).isEqualTo("summer");
         assertThat(north.resolveFixed("nope", LocalDate.of(2026, 12, 13))).isEmpty();
     }
+
+    private static String resolve(List<String> countries, String date) {
+        return new ThemeResolver(new ThemeRegistry(BuiltInThemes.all(), List.of(), countries, List.of()), Hemisphere.NORTH)
+                .resolve(LocalDate.parse(date)).id();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+            "EUROPE;        2027-07-14; fr-bastille-day",
+            "europe;        2027-10-03; de-unity-day",
+            "TR, EUROPE;    2027-10-29; tr-republic-day",
+            "AMERICAS;      2027-07-04; us-independence-day",
+            "north-america; 2027-09-16; mx-independence-day",
+            "LATIN_AMERICA; 2027-11-02; mx-day-of-the-dead",
+            "ALL;           2027-09-07; br-independence-day",
+            "EUROPE;        2027-07-04; summer",
+            "CA;            2027-10-11; ca-thanksgiving",
+            "ES, CA;        2026-10-12; es-national-day"
+    })
+    void regionsAndCountriesCanBeMixed(String countries, String date, String expected) {
+        assertThat(resolve(List.of(countries.split("\\s*,\\s*")), date)).isEqualTo(expected);
+    }
+
+    @Test
+    void kingsDayMovesWhenItFallsOnSunday() {
+        assertThat(resolve(List.of("NL"), "2025-04-26")).isEqualTo("nl-kings-day");
+        assertThat(resolve(List.of("NL"), "2025-04-27")).isEqualTo("spring");
+        assertThat(resolve(List.of("NL"), "2027-04-27")).isEqualTo("nl-kings-day");
+    }
+
+    @Test
+    void finnishIndependenceDayStaysCalm() {
+        ResolvedTheme fi = new ThemeResolver(new ThemeRegistry(BuiltInThemes.all(), List.of(), List.of("FI"), List.of()),
+                Hemisphere.NORTH).resolve(LocalDate.of(2026, 12, 6));
+        assertThat(fi.id()).isEqualTo("fi-independence-day");
+        assertThat(fi.effects()).containsExactly("snow");
+    }
+
+    @Test
+    void themeIdsAreUnique() {
+        assertThat(BuiltInThemes.all()).extracting(Theme::id).doesNotHaveDuplicates();
+    }
 }

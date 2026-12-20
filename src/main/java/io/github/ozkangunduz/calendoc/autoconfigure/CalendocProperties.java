@@ -37,7 +37,10 @@ public class CalendocProperties {
     /** Time zone used to decide "today". Defaults to the JVM time zone. */
     private ZoneId timeZone;
 
-    /** Countries whose national days are switched on (ISO 3166 alpha-2), e.g. [TR, US]. */
+    /**
+     * Countries whose national days are switched on: ISO 3166 alpha-2 codes and/or regions, mixed freely,
+     * e.g. [TR, EUROPE]. Regions: EUROPE, NORTH_AMERICA, SOUTH_AMERICA, LATIN_AMERICA, AMERICAS, ALL.
+     */
     private List<String> countries = new ArrayList<>();
 
     /** Theme ids to switch off, e.g. [christmas]. */
