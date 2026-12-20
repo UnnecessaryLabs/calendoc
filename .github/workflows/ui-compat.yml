@@ -1,0 +1,39 @@
+name: Swagger UI compatibility
+
+# Calendoc styles and drives parts of Swagger UI's page. Apps may bring their own Swagger UI version,
+# so every push, pull request and Monday morning we check Calendoc against several of them.
+# "5" is whatever the newest 5.x is that day: the weekly run catches new Swagger UI releases early.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        swagger-ui: ['5.17.14', '5.18.2', '5.32.5', '5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Build the demo on Swagger UI ${{ matrix.swagger-ui }}
+        run: python demo/build.py --swagger-version "${{ matrix.swagger-ui }}" build/ui/index.html
+      - name: Check Calendoc on top of it
+        run: python demo/ui-check.py build/ui/index.html build/ui/screenshots
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-swagger-ui-${{ matrix.swagger-ui }}
+          path: build/ui/screenshots

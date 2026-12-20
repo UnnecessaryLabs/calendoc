@@ -1,0 +1,12 @@
+Calendoc
+Copyright 2026 Ozkan Gunduz
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product bundles Swagger UI (https://github.com/swagger-api/swagger-ui),
+Copyright SmartBear Software, licensed under the Apache License, Version 2.0.
+The bundled files are unmodified. Swagger UI's own license and notice files are
+included next to them in the jar under calendoc/swagger-ui-bundled/.
+
+"Swagger" is a trademark of SmartBear Software. Calendoc is an independent project
+and is not affiliated with or endorsed by SmartBear Software.

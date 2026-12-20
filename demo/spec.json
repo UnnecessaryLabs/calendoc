@@ -1,0 +1,79 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Payments API",
+    "version": "2.4.0",
+    "description": "Move money between accounts, reverse payments and calculate commissions — **in real time**.\n\n### What you can do\n- **Accounts**: open accounts and read balances\n- **Payments**: create, track and reverse transfers with idempotency keys\n- **Commissions**: price a transaction before you send it\n\n### Getting started\n1. Get a token from `POST /oauth/token` with your client credentials\n2. Send it as `Authorization: Bearer <token>`\n3. Add an `Idempotency-Key` header to every write\n\n| Environment | Base URL | Rate limit |\n|---|---|---|\n| Sandbox | `https://sandbox.api.example.com` | 50 req/s |\n| Production | `https://api.example.com` | 500 req/s |\n\n> All amounts are minor units (kuruş, cents). `1050` means 10.50.",
+    "contact": { "name": "Payments Team", "email": "payments-team@example.com", "url": "https://example.com/payments" },
+    "license": { "name": "Apache 2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+    "termsOfService": "https://example.com/terms"
+  },
+  "servers": [
+    { "url": "https://sandbox.api.example.com", "description": "Sandbox" },
+    { "url": "https://api.example.com", "description": "Production" }
+  ],
+  "tags": [
+    { "name": "accounts", "description": "Customer accounts and balances" },
+    { "name": "payments", "description": "Transfers between accounts" },
+    { "name": "commissions", "description": "Fees for a transaction" }
+  ],
+  "paths": {
+    "/api/v1/accounts": {
+      "get": { "tags": ["accounts"], "summary": "List accounts", "operationId": "listAccounts",
+        "parameters": [{ "name": "customerId", "in": "query", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Accounts of the customer", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Account" } } } } } } },
+      "post": { "tags": ["accounts"], "summary": "Open a new account", "operationId": "openAccount",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OpenAccountRequest" } } } },
+        "responses": { "201": { "description": "Account opened", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } } } } }
+    },
+    "/api/v1/accounts/{accountId}": {
+      "get": { "tags": ["accounts"], "summary": "Get account details", "operationId": "getAccount",
+        "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The account", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } } }, "404": { "description": "Not found" } } }
+    },
+    "/api/v1/accounts/{accountId}/balance": {
+      "get": { "tags": ["accounts"], "summary": "Get available balance", "operationId": "getBalance",
+        "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Balance", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Balance" } } } } } }
+    },
+    "/api/v1/payments": {
+      "post": { "tags": ["payments"], "summary": "Create a payment", "operationId": "createPayment",
+        "parameters": [{ "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentRequest" } } } },
+        "responses": { "201": { "description": "Payment accepted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } }, "409": { "description": "Duplicate idempotency key" } } },
+      "get": { "tags": ["payments"], "summary": "Search payments", "operationId": "searchPayments",
+        "parameters": [{ "name": "accountId", "in": "query", "schema": { "type": "string" } }, { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["PENDING", "COMPLETED", "REVERSED", "FAILED"] } }],
+        "responses": { "200": { "description": "Matching payments", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Payment" } } } } } } }
+    },
+    "/api/v1/payments/{paymentId}": {
+      "get": { "tags": ["payments"], "summary": "Get a payment", "operationId": "getPayment",
+        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The payment", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } } } },
+      "delete": { "tags": ["payments"], "summary": "Cancel a pending payment", "operationId": "cancelPayment", "deprecated": true,
+        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "204": { "description": "Cancelled" } } }
+    },
+    "/api/v1/payments/{paymentId}/reverse": {
+      "put": { "tags": ["payments"], "summary": "Reverse a payment", "operationId": "reversePayment",
+        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Reversed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } } } }
+    },
+    "/api/v1/commissions/calculate": {
+      "post": { "tags": ["commissions"], "summary": "Calculate commission for a transaction", "operationId": "calculateCommission",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentRequest" } } } },
+        "responses": { "200": { "description": "Commission", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Commission" } } } } } }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } },
+    "schemas": {
+      "Account": { "type": "object", "properties": { "id": { "type": "string", "example": "ACC-1001" }, "iban": { "type": "string", "example": "TR330006100519786457841326" }, "currency": { "type": "string", "example": "TRY" }, "status": { "type": "string", "enum": ["ACTIVE", "BLOCKED", "CLOSED"] } } },
+      "OpenAccountRequest": { "type": "object", "required": ["customerId", "currency"], "properties": { "customerId": { "type": "string" }, "currency": { "type": "string", "example": "TRY" } } },
+      "Balance": { "type": "object", "properties": { "available": { "type": "integer", "example": 125050 }, "blocked": { "type": "integer", "example": 0 }, "currency": { "type": "string", "example": "TRY" } } },
+      "PaymentRequest": { "type": "object", "required": ["from", "to", "amount"], "properties": { "from": { "type": "string", "example": "ACC-1001" }, "to": { "type": "string", "example": "ACC-2002" }, "amount": { "type": "integer", "example": 1050 }, "description": { "type": "string", "example": "Rent" } } },
+      "Payment": { "type": "object", "properties": { "id": { "type": "string", "example": "PAY-77" }, "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "REVERSED", "FAILED"] }, "amount": { "type": "integer", "example": 1050 }, "createdAt": { "type": "string", "format": "date-time" } } },
+      "Commission": { "type": "object", "properties": { "amount": { "type": "integer", "example": 250 }, "currency": { "type": "string", "example": "TRY" }, "rule": { "type": "string", "example": "EFT_STANDARD" } } }
+    }
+  },
+  "security": [{ "bearer": [] }]
+}

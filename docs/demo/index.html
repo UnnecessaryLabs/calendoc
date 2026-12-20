@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendoc demo · Payments API</title>
+<meta name="claude:search" content="Interactive demo of Calendoc, a calendar-aware Swagger UI theme for Spring Boot. Shows a sample Payments API whose docs change with the date: seasons, Christmas, New Year, national days and more, each with its own logo and animation. A panel lets you time-travel to any date, pin a theme and switch animations between full page, header only and off.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.5/swagger-ui.css">
+<style>/* Calendoc — calendar-aware Swagger UI theme. Colors come from CSS variables set by calendoc.js. */
+:root {
+    --cd-primary: #1e4e79;
+    --cd-accent: #5fa8d3;
+    --cd-bg: #f3f8fd;
+    --cd-surface: #ffffff;
+    --cd-text: #1b2a38;
+    --cd-header: #16324f;
+    --cd-header-text: #ffffff;
+    --cd-radius: 10px;
+    --cd-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --cd-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+html, body { margin: 0; }
+body {
+    background: var(--cd-bg);
+    color: var(--cd-text);
+    font-family: var(--cd-font);
+    font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .4s ease;
+}
+button, input, select { font-family: inherit; }
+/* one readable family across Swagger UI, a monospace one for code and paths */
+#swagger-ui .swagger-ui, #swagger-ui .swagger-ui * { font-family: var(--cd-font); }
+#swagger-ui .swagger-ui :is(code, pre, pre *, .microlight, .microlight *, .opblock-summary-path, .opblock-summary-path *,
+    .parameter__type, .prop-format, .model, .model *, .response-col_status, .curl-command *) { font-family: var(--cd-mono); }
+
+.cd-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- Header ---------- */
+.cd-header {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap;
+    padding: 10px 24px;
+    background: var(--cd-header);
+    color: var(--cd-header-text);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+    transition: background-color .4s ease;
+}
+.cd-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cd-logo { width: 34px; height: 34px; flex: none; display: inline-flex; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.cd-logo svg { width: 100%; height: 100%; }
+.cd-brand, .cd-actions { position: relative; z-index: 2; }
+.cd-title { margin: 0; font-size: 18px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-badge {
+    font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25);
+    white-space: nowrap;
+}
+.cd-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cd-links { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.cd-link, .cd-search-btn, .cd-icon-btn, .cd-theme-picker select {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 32px; padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    background: rgba(255, 255, 255, .10);
+    color: inherit; font: inherit; font-size: 13px;
+    text-decoration: none; cursor: pointer;
+    transition: background-color .15s ease;
+}
+.cd-link:hover, .cd-search-btn:hover, .cd-icon-btn:hover, .cd-theme-picker select:hover { background: rgba(255, 255, 255, .2); }
+.cd-link:focus-visible, .cd-search-btn:focus-visible, .cd-icon-btn:focus-visible, .cd-theme-picker select:focus-visible {
+    outline: 2px solid var(--cd-accent); outline-offset: 2px;
+}
+.cd-link svg, .cd-search-btn svg, .cd-icon-btn svg { width: 16px; height: 16px; flex: none; }
+.cd-search-btn kbd {
+    font: inherit; font-size: 11px; padding: 1px 5px; border-radius: 4px;
+    background: rgba(255, 255, 255, .18);
+}
+.cd-icon-btn { padding: 0 8px; }
+
+/* animation mode switcher: full / header / off */
+.cd-anim {
+    display: inline-flex; height: 32px; padding: 2px; gap: 2px; box-sizing: border-box;
+    border-radius: 8px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08);
+}
+.cd-anim[hidden] { display: none; }
+.cd-anim button {
+    display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border: 0; border-radius: 6px;
+    background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; opacity: .75;
+}
+.cd-anim button svg { width: 15px; height: 15px; }
+.cd-anim button:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
+.cd-anim button[aria-checked="true"] { opacity: 1; background: rgba(255, 255, 255, .24); font-weight: 600; }
+.cd-anim button:focus-visible { outline: 2px solid var(--cd-accent); outline-offset: 1px; }
+.cd-theme-picker select { padding-right: 6px; max-width: 210px; text-overflow: ellipsis; }
+.cd-theme-picker select option, .cd-theme-picker select optgroup { color: #1f2328; background: #fff; }
+
+@media (max-width: 1480px) {
+    .cd-links .cd-link span { display: none; }
+    .cd-links .cd-link { padding: 0 9px; }
+}
+@media (max-width: 720px) {
+    .cd-header { padding: 10px 14px; }
+    .cd-search-btn span, .cd-search-btn kbd, .cd-link span, .cd-anim button span { display: none; }
+}
+
+/* ---------- Hero: compact intro built from the OpenAPI info ---------- */
+.cd-hero {
+    position: relative; overflow: hidden; box-sizing: border-box;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center;
+    max-width: 1240px; margin: 18px auto 0; padding: 20px 28px;
+    border-radius: 18px; color: #fff;
+    background:
+        radial-gradient(circle at 88% 20%, rgba(255,255,255,.16), transparent 45%),
+        linear-gradient(135deg, var(--cd-header) 0%, var(--cd-primary) 100%);
+    box-shadow: 0 12px 32px -18px rgba(0, 0, 0, .45);
+}
+.cd-hero-kicker {
+    display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, .18); font-size: 12px; font-weight: 600;
+}
+.cd-hero-kicker:empty { display: none; }
+.cd-hero-title { margin: 0 0 6px; font-size: clamp(24px, 3vw, 32px); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.cd-chip { display: inline-block; vertical-align: middle; font-size: 12px; font-weight: 600; letter-spacing: 0; padding: 2px 9px; border-radius: 999px; background: rgba(255, 255, 255, .2); }
+.cd-hero-lead, .cd-hero-more { max-width: 760px; font-size: 15px; line-height: 1.55; color: rgba(255, 255, 255, .94); }
+.cd-hero-lead p { margin: 0; }
+.cd-hero-more { margin-top: 10px; }
+.cd-hero-more p { margin: 0 0 10px; }
+.cd-hero-more h4 { margin: 14px 0 6px; font-size: 15px; color: #fff; }
+.cd-hero-more ul, .cd-hero-more ol { margin: 0 0 10px; padding-left: 22px; }
+.cd-hero a { color: #fff; text-underline-offset: 3px; }
+.cd-hero code { font-family: var(--cd-mono); font-size: .88em; background: rgba(255, 255, 255, .16); padding: 1px 6px; border-radius: 5px; }
+.cd-hero pre { background: rgba(0, 0, 0, .25); padding: 10px 12px; border-radius: 8px; overflow-x: auto; }
+.cd-hero pre code { background: none; padding: 0; }
+.cd-hero blockquote { margin: 10px 0; padding: 8px 14px; border-left: 3px solid rgba(255, 255, 255, .6); background: rgba(255, 255, 255, .08); border-radius: 0 8px 8px 0; }
+.cd-table { overflow-x: auto; margin: 8px 0 12px; }
+.cd-table table { border-collapse: collapse; background: rgba(0, 0, 0, .14); border-radius: 10px; overflow: hidden; font-size: 14px; }
+.cd-table th, .cd-table td { padding: 6px 14px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.cd-table th { background: rgba(255, 255, 255, .08); }
+.cd-hero-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+.cd-more {
+    margin-right: 6px; padding: 0; border: 0; background: none; color: #fff; font-size: 13.5px; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 4px; cursor: pointer; opacity: .9;
+}
+.cd-more:hover { opacity: 1; }
+.cd-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; text-decoration: none;
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25); color: #fff;
+}
+a.cd-pill:hover { background: rgba(255, 255, 255, .24); }
+.cd-hero-emblem { width: 112px; height: 112px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .3)); animation: cd-float 6s ease-in-out infinite; }
+.cd-hero-emblem svg { width: 100%; height: 100%; }
+@keyframes cd-float { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+@media (max-width: 760px) {
+    .cd-hero { grid-template-columns: minmax(0, 1fr); margin: 12px 12px 0; padding: 18px 18px; }
+    .cd-hero-emblem { position: absolute; top: 12px; right: 12px; width: 56px; height: 56px; }
+    .cd-hero-title { padding-right: 60px; }
+}
+
+/* ---------- Launcher: one card per tag ---------- */
+.cd-launcher { max-width: 1240px; margin: 16px auto 4px; padding: 0 2px; box-sizing: border-box; }
+.cd-launcher[hidden] { display: none; }
+.cd-launcher-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 4px 6px; }
+.cd-launcher-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--cd-text); white-space: nowrap; }
+.cd-launch-search {
+    flex: 1 1 320px; max-width: 720px; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px;
+    border-radius: 12px; background: var(--cd-surface); color: var(--cd-text); cursor: text;
+    border: 1px solid rgba(0, 0, 0, .12); box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+}
+.cd-launch-search:hover { border-color: var(--cd-primary); }
+.cd-launch-search:focus-within { outline: 3px solid color-mix(in srgb, var(--cd-accent) 55%, transparent); outline-offset: 1px; }
+.cd-launch-search svg { width: 18px; height: 18px; color: var(--cd-primary); flex: none; }
+.cd-launch-search input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 15px; background: transparent; color: inherit; }
+.cd-launch-search kbd { font: inherit; font-size: 11.5px; color: #6b7280; border: 1px solid #d0d4d9; border-radius: 6px; padding: 1px 6px; }
+/* the header search button only shows once the launcher's search has scrolled away */
+body.cd-has-launcher:not(.cd-past-launcher) #cd-search-open { display: none; }
+.cd-mdot { font-size: 10.5px; font-weight: 700; color: #fff; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+
+/* ---------- Sticky tag bar (appears after the launcher scrolls away) ---------- */
+.cd-tagbar {
+    position: sticky; top: var(--cd-header-h, 54px); z-index: 18; height: 0; overflow: visible;
+}
+.cd-tagbar-inner {
+    display: flex; gap: 6px; overflow-x: auto; padding: 8px 24px; scrollbar-width: none;
+    background: color-mix(in srgb, var(--cd-bg) 88%, transparent); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(0, 0, 0, .06);
+    transform: translateY(-110%); opacity: 0; pointer-events: none; transition: transform .25s ease, opacity .25s ease;
+}
+.cd-tagbar.cd-show .cd-tagbar-inner { transform: none; opacity: 1; pointer-events: auto; }
+.cd-tagbar button {
+    flex: none; border: 1px solid rgba(0, 0, 0, .12); background: var(--cd-surface); color: var(--cd-text);
+    border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; text-transform: capitalize;
+}
+.cd-tagbar button span { font-size: 11px; opacity: .6; }
+.cd-tagbar button.cd-active, .cd-tagbar button:hover { background: var(--cd-primary); border-color: var(--cd-primary); color: #fff; }
+.cd-tagbar button.cd-active span { opacity: .85; }
+
+/* ---------- Header authorize button ---------- */
+.cd-auth.cd-locked { background: rgba(255, 255, 255, .28); }
+.cd-auth:not(.cd-locked) .cd-shackle { transform: translateX(3px) rotate(18deg); transform-origin: 16px 10px; }
+
+/* ---------- Swagger UI adjustments ---------- */
+/* our hero replaces Swagger UI's info block */
+#swagger-ui .information-container { display: none; }
+/* servers / authorize bar hidden; the authorize dialog inside it still works */
+body.cd-hide-servers #swagger-ui .scheme-container { height: 0; padding: 0; margin: 0; overflow: hidden; box-shadow: none; background: none; }
+body.cd-hide-servers #swagger-ui .scheme-container * { visibility: hidden; }
+body.cd-hide-servers #swagger-ui .scheme-container .dialog-ux,
+body.cd-hide-servers #swagger-ui .scheme-container .dialog-ux * { visibility: visible; }
+/* schema toggles (OpenAPI 3.1 / JSON Schema 2020-12 and classic models): no grey button boxes */
+#swagger-ui .swagger-ui :is(.json-schema-2020-12-accordion, .json-schema-2020-12-expand-deep-button,
+    .model-box-control, .models-control) {
+    background: none; border: 0; box-shadow: none; -webkit-appearance: none; appearance: none;
+}
+#swagger-ui .swagger-ui .json-schema-2020-12-expand-deep-button {
+    color: var(--cd-primary); font-size: 12px; font-weight: 600; padding: 0 6px; cursor: pointer; opacity: .8;
+}
+#swagger-ui .swagger-ui .json-schema-2020-12-expand-deep-button:hover { opacity: 1; text-decoration: underline; }
+#swagger-ui .opblock-tag { scroll-margin-top: calc(var(--cd-header-h, 54px) + 56px); border-radius: 8px; }
+#swagger-ui .opblock { scroll-margin-top: calc(var(--cd-header-h, 54px) + 56px); }
+#swagger-ui .opblock-tag.cd-flash { animation: cd-tagflash 1.4s ease; }
+@keyframes cd-tagflash { 0%, 100% { background: transparent; } 25% { background: color-mix(in srgb, var(--cd-accent) 25%, transparent); } }
+#swagger-ui { position: relative; z-index: 1; }
+.swagger-ui .wrapper { max-width: 1280px; }
+.swagger-ui .topbar { background: var(--cd-header); padding: 6px 0; }
+.swagger-ui .topbar .link { display: none; }
+.swagger-ui .scheme-container {
+    background: var(--cd-surface);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .06);
+    border-radius: var(--cd-radius);
+    max-width: 1240px; margin: 0 auto 20px; box-sizing: border-box;
+}
+/* each tag (controller) is a card with its endpoints inside */
+#swagger-ui .swagger-ui .opblock-tag-section {
+    position: relative; margin: 0 0 18px; padding: 4px 14px 6px;
+    background: var(--cd-surface); border: 1px solid rgba(0, 0, 0, .07); border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .05); overflow: hidden;
+}
+#swagger-ui .swagger-ui .opblock-tag-section::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--cd-mix, var(--cd-primary));
+}
+#swagger-ui .swagger-ui .opblock-tag {
+    display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 4px 12px;
+    color: var(--cd-text); border-bottom: 1px solid rgba(0, 0, 0, .06); background: none; font-size: 20px;
+}
+#swagger-ui .swagger-ui .opblock-tag[data-is-open="false"] { border-bottom-color: transparent; }
+#swagger-ui .swagger-ui .opblock-tag:hover { background: none; }
+#swagger-ui .swagger-ui .opblock-tag[data-cd-initial]::before {
+    content: attr(data-cd-initial); flex: none; display: grid; place-items: center;
+    width: 36px; height: 36px; border-radius: 10px; font-size: 17px; font-weight: 800;
+    color: var(--cd-primary); background: color-mix(in srgb, var(--cd-primary) 12%, transparent);
+}
+#swagger-ui .swagger-ui .opblock-tag > a, #swagger-ui .swagger-ui .opblock-tag > a span,
+#swagger-ui .swagger-ui .opblock-tag > span { font-weight: 750; text-transform: capitalize; color: var(--cd-text); text-decoration: none; }
+#swagger-ui .swagger-ui .opblock-tag small {
+    flex: 1; padding: 0 4px; font-size: 14px; color: color-mix(in srgb, var(--cd-text) 65%, transparent);
+}
+#swagger-ui .swagger-ui .opblock-tag small p { margin: 0; }
+#swagger-ui .swagger-ui .opblock-tag .cd-tag-mix { order: 5; flex: none; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+#swagger-ui .swagger-ui .opblock-tag button.expand-operation {
+    order: 6; flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+    border-radius: 50%; border: 1px solid rgba(0, 0, 0, .1); background: var(--cd-surface);
+}
+#swagger-ui .swagger-ui .opblock-tag button.expand-operation:hover { border-color: var(--cd-primary); }
+#swagger-ui .swagger-ui .opblock-tag button.expand-operation svg { width: 14px; height: 14px; fill: var(--cd-text); }
+#swagger-ui .swagger-ui .opblock-tag-section .opblock { margin: 10px 0; }
+@media (max-width: 640px) {
+    #swagger-ui .swagger-ui .opblock-tag-section { padding: 2px 10px 4px; }
+    #swagger-ui .swagger-ui .opblock-tag { flex-wrap: wrap; gap: 8px 10px; font-size: 18px; }
+    #swagger-ui .swagger-ui .opblock-tag small { display: none; }
+    #swagger-ui .swagger-ui .opblock-tag > a, #swagger-ui .swagger-ui .opblock-tag > span { flex: 1; }
+    #swagger-ui .swagger-ui .opblock-tag .cd-tag-mix { order: 7; flex-basis: 100%; justify-content: flex-start; padding-left: 48px; }
+}
+#swagger-ui .swagger-ui .opblock-tag-section > div > .opblock:first-child,
+#swagger-ui .swagger-ui .opblock-tag-section .no-margin > div > .opblock:first-child { margin-top: 12px; }
+.swagger-ui .opblock { border-radius: var(--cd-radius); background-clip: padding-box; }
+.swagger-ui .btn.execute { background: var(--cd-primary); border-color: var(--cd-primary); }
+.swagger-ui .btn.authorize { color: var(--cd-primary); border-color: var(--cd-primary); }
+.swagger-ui .btn.authorize svg { fill: var(--cd-primary); }
+.swagger-ui .model-box, .swagger-ui section.models { background: var(--cd-surface); border-radius: var(--cd-radius); }
+
+.swagger-ui .opblock.cd-flash { animation: cd-flash 1.6s ease; }
+@keyframes cd-flash {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    20% { box-shadow: 0 0 0 4px var(--cd-accent); }
+}
+
+/* ---------- Endpoint search ---------- */
+.cd-search { position: fixed; inset: 0; z-index: 50; }
+.cd-search[hidden] { display: none; }
+.cd-search-backdrop { position: absolute; inset: 0; background: rgba(10, 15, 25, .45); }
+.cd-search-panel {
+    position: relative; margin: 10vh auto 0; width: min(680px, calc(100vw - 24px));
+    background: #fff; color: #1f2328; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+}
+#cd-search-input {
+    box-sizing: border-box; width: 100%; border: 0; outline: 0;
+    padding: 16px 18px; font: inherit; font-size: 16px;
+    border-bottom: 1px solid #e6e8eb;
+}
+#cd-search-results { list-style: none; margin: 0; padding: 6px; max-height: 55vh; overflow-y: auto; }
+#cd-search-results li {
+    display: grid; grid-template-columns: 64px 1fr; gap: 2px 10px; align-items: baseline;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+#cd-search-results li[aria-selected="true"] { background: #eef3f8; box-shadow: inset 3px 0 0 var(--cd-primary); }
+#cd-search-results .cd-method {
+    grid-row: span 2; align-self: center; text-align: center;
+    font-size: 11px; font-weight: 700; color: #fff; border-radius: 4px; padding: 3px 0;
+}
+.cd-m-get { background: #61affe; } .cd-m-post { background: #49cc90; } .cd-m-put { background: #fca130; }
+.cd-m-delete { background: #f93e3e; } .cd-m-patch { background: #50e3c2; } .cd-m-head, .cd-m-options, .cd-m-trace { background: #9012fe; }
+#cd-search-results .cd-path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; word-break: break-all; }
+#cd-search-results .cd-path.cd-deprecated { text-decoration: line-through; opacity: .7; }
+#cd-search-results .cd-summary { font-size: 12.5px; color: #5b6470; }
+#cd-search-results .cd-empty { display: block; color: #5b6470; cursor: default; }
+#cd-search-results mark { background: #fff1a8; color: inherit; border-radius: 2px; }
+.cd-search-hint { padding: 8px 14px; font-size: 12px; color: #6b7280; border-top: 1px solid #e6e8eb; }
+.cd-search-hint kbd {
+    font: inherit; font-size: 11px; border: 1px solid #d0d4d9; border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 4px; margin: 0 2px 0 6px;
+}
+
+/* ---------- Effects ---------- */
+.cd-effects-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+.cd-effects-canvas.cd-in-header { position: absolute; z-index: 1; }
+.cd-header.cd-fx-in-header { overflow: hidden; }
+
+/* surfer + waves (always in the header bar) */
+.cd-surf { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; z-index: 1; opacity: .9; pointer-events: none; overflow: hidden; }
+.cd-wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; display: flex; animation: cd-wave 9s linear infinite; }
+.cd-wave svg { width: 50%; height: 100%; display: block; }
+.cd-wave-back { height: 85%; bottom: 6px; animation-duration: 14s; animation-direction: reverse; }
+.cd-wave-front { height: 55%; }
+.cd-surfer { position: absolute; left: 0; animation: cd-ride 22s linear infinite; }
+.cd-surfer svg { width: 100%; height: 100%; animation: cd-bob 1.4s ease-in-out infinite; }
+.cd-surf .cd-surfer { width: 24px; height: 22px; bottom: 2px; }
+@keyframes cd-wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes cd-ride { from { transform: translateX(-90px); } to { transform: translateX(calc(100vw + 20px)); } }
+
+/* pennant garland */
+.cd-bunting {
+    position: fixed; left: 0; right: 0; top: 54px; height: 34px; z-index: 19; pointer-events: none;
+    display: flex; overflow: hidden; padding-top: 2px;
+    background: linear-gradient(transparent 1px, rgba(120, 80, 40, .55) 1px, rgba(120, 80, 40, .55) 3px, transparent 3px);
+}
+.cd-bunting.cd-in-header { position: absolute; top: 0; height: 20px; z-index: 1; opacity: .95; }
+.cd-pennant { flex: none; width: 26px; height: 30px; margin-right: 8px; transform-origin: 50% 0; animation: cd-sway 2.6s ease-in-out infinite; }
+.cd-bunting.cd-in-header .cd-pennant { width: 15px; height: 17px; margin-right: 7px; }
+@keyframes cd-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.cd-santa {
+    position: fixed; top: 64px; left: 0; z-index: 31; width: 220px; height: 70px;
+    cursor: pointer; animation: cd-fly 16s linear forwards;
+}
+.cd-santa svg { width: 100%; height: 100%; animation: cd-bob 1.6s ease-in-out infinite; }
+.cd-santa.cd-in-header { position: absolute; top: 4px; width: 140px; height: 44px; z-index: 1; animation-duration: 12s; }
+.cd-santa .cd-bubble {
+    position: absolute; top: -14px; left: 120px; padding: 2px 8px; border-radius: 10px;
+    background: #fff; color: #b3262f; font-size: 13px; font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+@keyframes cd-fly { from { transform: translateX(105vw); } to { transform: translateX(-260px); } }
+@keyframes cd-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(8px) rotate(2deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .cd-santa, .cd-effects-canvas, .cd-surf, .cd-bunting { display: none !important; }
+    .cd-hero-emblem { animation: none; }
+    .swagger-ui .opblock.cd-flash { animation: none; outline: 3px solid var(--cd-accent); }
+}
+</style>
+<style>.cdd-panel {
+    position: fixed; left: 16px; bottom: 16px; z-index: 40; width: 310px; max-height: calc(100vh - 110px); overflow-x: hidden; overflow-y: auto;
+    background: rgba(255, 255, 255, .97); color: #1f2328; border-radius: 14px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .28); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    border: 1px solid rgba(0, 0, 0, .06);
+}
+.cdd-panel > header {
+    display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
+    background: var(--cd-header); color: #fff; border-radius: 14px 14px 0 0; position: sticky; top: 0;
+}
+.cdd-collapse { border: 0; background: rgba(255,255,255,.2); color: #fff; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-size: 16px; line-height: 1; }
+.cdd-panel.cdd-closed .cdd-body { display: none; }
+.cdd-panel.cdd-closed { width: auto; }
+.cdd-panel.cdd-closed > header { border-radius: 14px; gap: 12px; }
+.cdd-panel, .cdd-panel * { box-sizing: border-box; }
+.cdd-body { padding: 12px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cdd-row { display: grid; gap: 4px; }
+.cdd-row > span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; font-weight: 600; }
+.cdd-row input, .cdd-row select { width: 100%; min-width: 0; font: inherit; padding: 6px 8px; border: 1px solid #d0d4d9; border-radius: 8px; background: #fff; }
+.cdd-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.cdd-chips button, .cdd-seg button, #cdd-copy {
+    font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid #d0d4d9; background: #fff; cursor: pointer;
+}
+.cdd-chips button:hover, .cdd-seg button:hover { border-color: var(--cd-primary); color: var(--cd-primary); }
+.cdd-seg { display: flex; flex-wrap: wrap; gap: 5px; }
+.cdd-seg button[aria-pressed="true"] { background: var(--cd-primary); border-color: var(--cd-primary); color: #fff; }
+.cdd-panel details summary { cursor: pointer; font-weight: 600; color: var(--cd-primary); }
+.cdd-panel pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 11.5px; overflow: auto; margin: 8px 0; }
+@media (max-width: 720px) { .cdd-panel { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 50vh; } }
+</style>
+</head>
+<body data-base="demo">
+
+<header class="cd-header">
+    <div class="cd-brand">
+        <span class="cd-logo" id="cd-emblem" aria-hidden="true"></span>
+        <h1 class="cd-title">Payments API</h1>
+    </div>
+    <nav class="cd-actions" aria-label="Documentation tools">
+        <div class="cd-links" id="cd-links"></div>
+        <button type="button" class="cd-search-btn" id="cd-search-open" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Search endpoints</span>
+            <kbd id="cd-shortcut">Ctrl K</kbd>
+        </button>
+        <button type="button" class="cd-link cd-auth" id="cd-auth" hidden title="Authorize">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path class="cd-shackle" d="M8 10V7a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Authorize</span>
+        </button>
+        <label class="cd-theme-picker" id="cd-theme-picker" hidden>
+            <span class="cd-visually-hidden">Theme</span>
+            <select id="cd-theme-select"></select>
+        </label>
+        <div class="cd-anim" id="cd-anim" role="radiogroup" aria-label="Animations" hidden>
+            <button type="button" role="radio" data-mode="full" title="Animations on the whole page">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9l1 1M15 8l1 1M11 13l1 1M7 15l1 1M16 14l1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>Full</span>
+            </button>
+            <button type="button" role="radio" data-mode="header" title="Animations only in the header">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="4" width="18" height="5" rx="2" fill="currentColor"/></svg>
+                <span>Header</span>
+            </button>
+            <button type="button" role="radio" data-mode="off" title="No animations">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                <span>Off</span>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<nav class="cd-tagbar" id="cd-tagbar" aria-label="API areas"></nav>
+
+<section class="cd-hero" id="cd-hero">
+    <div class="cd-hero-main"><h2 class="cd-hero-title">Payments API</h2><p class="cd-hero-lead">Loading the API description…</p></div>
+</section>
+<nav class="cd-launcher" id="cd-launcher" aria-label="Jump to an API area" hidden></nav>
+
+<main id="swagger-ui"></main>
+
+<div class="cd-search" id="cd-search" hidden>
+    <div class="cd-search-backdrop" data-close></div>
+    <div class="cd-search-panel" role="dialog" aria-modal="true" aria-label="Search endpoints">
+        <input type="search" id="cd-search-input" placeholder="Search by path, method, summary or tag..." autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="true" aria-controls="cd-search-results" aria-autocomplete="list">
+        <ul id="cd-search-results" role="listbox"></ul>
+        <footer class="cd-search-hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</footer>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.5/swagger-ui-bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.5/swagger-ui-standalone-preset.js"></script>
+<script>window.CALENDOC_DEMO_THEMES = [
+  {"id":"winter","name":"Winter","kind":"season","country":null,"priority":0,"rule":{"type":"fixed","from":"12-01","to":"02-29"},"palette":{"primary":"#1e4e79","accent":"#5fa8d3","background":"#f3f8fd","surface":"#ffffff","text":"#1b2a38","header":"#16324f","effectColors":["#9fc3e6","#c7ddf2","#ffffff"]},"effects":["snow"]},
+  {"id":"spring","name":"Spring","kind":"season","country":null,"priority":0,"rule":{"type":"fixed","from":"03-01","to":"05-31"},"palette":{"primary":"#3d8b5a","accent":"#e57fae","background":"#f7fbf4","surface":"#ffffff","text":"#22322a","header":"#2f6b45","effectColors":["#f6b8d1","#fbd5e3","#c9e7b8"]},"effects":["petals"]},
+  {"id":"summer","name":"Summer","kind":"season","country":null,"priority":0,"rule":{"type":"fixed","from":"06-01","to":"08-31"},"palette":{"primary":"#0a7ea4","accent":"#f4a300","background":"#f2fbfd","surface":"#ffffff","text":"#10303b","header":"#075e7a","effectColors":["#ffd166","#06aed5","#ffffff"]},"effects":["surfer","beach"]},
+  {"id":"autumn","name":"Autumn","kind":"season","country":null,"priority":0,"rule":{"type":"fixed","from":"09-01","to":"11-30"},"palette":{"primary":"#a4501d","accent":"#d98b2b","background":"#fcf7f1","surface":"#ffffff","text":"#3a2618","header":"#6e3514","effectColors":["#d9822b","#b5541c","#e9b44c"]},"effects":["leaves"]},
+  {"id":"christmas","name":"Christmas","kind":"holiday","country":null,"priority":10,"rule":{"type":"fixed","from":"12-15","to":"12-26"},"palette":{"primary":"#b3262f","accent":"#1f7a4d","background":"#fbf6f2","surface":"#ffffff","text":"#2b1d1d","header":"#7f1d22","effectColors":["#b9cadb","#dfe8f1","#ffffff"]},"effects":["season","santa"]},
+  {"id":"new-year","name":"New Year","kind":"holiday","country":null,"priority":20,"rule":{"type":"fixed","from":"12-31","to":"01-01"},"palette":{"primary":"#8a6d1d","accent":"#c9a227","background":"#fbf8ef","surface":"#ffffff","text":"#2a2414","header":"#1f1a0e","effectColors":["#c9a227","#f2d16b","#e5e5e5","#b3262f"]},"effects":["season","fireworks"]},
+  {"id":"valentines-day","name":"Valentine's Day","kind":"holiday","country":null,"priority":20,"rule":{"type":"fixed","from":"02-13","to":"02-14"},"palette":{"primary":"#c2185b","accent":"#ff6f91","background":"#fff5f8","surface":"#ffffff","text":"#3b1424","header":"#8e1047","effectColors":["#e91e63","#ff6f91","#ffb3c6"]},"effects":["hearts"]},
+  {"id":"womens-day","name":"International Women's Day","kind":"holiday","country":null,"priority":20,"rule":{"type":"fixed","from":"03-08","to":"03-08"},"palette":{"primary":"#6a3d9a","accent":"#c77dff","background":"#f8f4fc","surface":"#ffffff","text":"#2a1b3a","header":"#4b2770","effectColors":["#c77dff","#e0aaff","#ffffff"]},"effects":["petals"]},
+  {"id":"tr-childrens-day","name":"23 Nisan Ulusal Egemenlik ve Çocuk Bayramı","kind":"holiday","country":"TR","priority":30,"rule":{"type":"fixed","from":"04-23","to":"04-23"},"palette":{"primary":"#c8102e","accent":"#e30a17","background":"#fdf5f5","surface":"#ffffff","text":"#2a1214","header":"#a00d24","effectColors":["#e30a17","#ffffff","#c8102e"]},"effects":["bunting-tr","balloons"]},
+  {"id":"tr-youth-day","name":"19 Mayıs Atatürk'ü Anma, Gençlik ve Spor Bayramı","kind":"holiday","country":"TR","priority":30,"rule":{"type":"fixed","from":"05-19","to":"05-19"},"palette":{"primary":"#c8102e","accent":"#e30a17","background":"#fdf5f5","surface":"#ffffff","text":"#2a1214","header":"#a00d24","effectColors":["#e30a17","#ffffff","#c8102e"]},"effects":["bunting-tr","confetti"]},
+  {"id":"tr-victory-day","name":"30 Ağustos Zafer Bayramı","kind":"holiday","country":"TR","priority":30,"rule":{"type":"fixed","from":"08-30","to":"08-30"},"palette":{"primary":"#c8102e","accent":"#e30a17","background":"#fdf5f5","surface":"#ffffff","text":"#2a1214","header":"#a00d24","effectColors":["#e30a17","#ffffff","#c8102e"]},"effects":["bunting-tr","fireworks"]},
+  {"id":"tr-republic-day","name":"29 Ekim Cumhuriyet Bayramı","kind":"holiday","country":"TR","priority":30,"rule":{"type":"fixed","from":"10-28","to":"10-29"},"palette":{"primary":"#c8102e","accent":"#e30a17","background":"#fdf5f5","surface":"#ffffff","text":"#2a1214","header":"#a00d24","effectColors":["#e30a17","#ffffff","#c8102e"]},"effects":["bunting-tr","fireworks"]},
+  {"id":"tr-ataturk-commemoration","name":"10 Kasım Atatürk'ü Anma Günü","kind":"holiday","country":"TR","priority":40,"rule":{"type":"fixed","from":"11-10","to":"11-10"},"palette":{"primary":"#3c3c3c","accent":"#7a7a7a","background":"#f4f4f4","surface":"#ffffff","text":"#1e1e1e","header":"#111111","effectColors":[]},"effects":[]},
+  {"id":"us-independence-day","name":"Independence Day","kind":"holiday","country":"US","priority":30,"rule":{"type":"fixed","from":"07-03","to":"07-04"},"palette":{"primary":"#1d3a8a","accent":"#c8102e","background":"#f6f8fc","surface":"#ffffff","text":"#111a33","header":"#0a1f5c","effectColors":["#c8102e","#ffffff","#1d3a8a"]},"effects":["bunting","fireworks"]},
+  {"id":"us-thanksgiving","name":"Thanksgiving","kind":"holiday","country":"US","priority":30,"rule":{"type":"nth","month":11,"ordinal":4,"dayOfWeek":4,"before":1,"after":1},"palette":{"primary":"#9c4a1a","accent":"#d4a017","background":"#fbf5ec","surface":"#ffffff","text":"#33200f","header":"#5e2c0e","effectColors":["#d4a017","#9c4a1a"]},"effects":["leaves"]},
+  {"id":"us-halloween","name":"Halloween","kind":"holiday","country":"US","priority":20,"rule":{"type":"fixed","from":"10-30","to":"10-31"},"palette":{"primary":"#e66a00","accent":"#6a2c91","background":"#fdf6ef","surface":"#ffffff","text":"#24160c","header":"#2b1838","effectColors":["#e66a00","#6a2c91","#2b1838"]},"effects":["leaves"]}
+]
+;
+window.CALENDOC_DEMO_SPEC = {
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Payments API",
+    "version": "2.4.0",
+    "description": "Move money between accounts, reverse payments and calculate commissions — **in real time**.\n\n### What you can do\n- **Accounts**: open accounts and read balances\n- **Payments**: create, track and reverse transfers with idempotency keys\n- **Commissions**: price a transaction before you send it\n\n### Getting started\n1. Get a token from `POST /oauth/token` with your client credentials\n2. Send it as `Authorization: Bearer <token>`\n3. Add an `Idempotency-Key` header to every write\n\n| Environment | Base URL | Rate limit |\n|---|---|---|\n| Sandbox | `https://sandbox.api.example.com` | 50 req/s |\n| Production | `https://api.example.com` | 500 req/s |\n\n> All amounts are minor units (kuruş, cents). `1050` means 10.50.",
+    "contact": { "name": "Payments Team", "email": "payments-team@example.com", "url": "https://example.com/payments" },
+    "license": { "name": "Apache 2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+    "termsOfService": "https://example.com/terms"
+  },
+  "servers": [
+    { "url": "https://sandbox.api.example.com", "description": "Sandbox" },
+    { "url": "https://api.example.com", "description": "Production" }
+  ],
+  "tags": [
+    { "name": "accounts", "description": "Customer accounts and balances" },
+    { "name": "payments", "description": "Transfers between accounts" },
+    { "name": "commissions", "description": "Fees for a transaction" }
+  ],
+  "paths": {
+    "/api/v1/accounts": {
+      "get": { "tags": ["accounts"], "summary": "List accounts", "operationId": "listAccounts",
+        "parameters": [{ "name": "customerId", "in": "query", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Accounts of the customer", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Account" } } } } } } },
+      "post": { "tags": ["accounts"], "summary": "Open a new account", "operationId": "openAccount",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OpenAccountRequest" } } } },
+        "responses": { "201": { "description": "Account opened", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } } } } }
+    },
+    "/api/v1/accounts/{accountId}": {
+      "get": { "tags": ["accounts"], "summary": "Get account details", "operationId": "getAccount",
+        "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The account", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } } }, "404": { "description": "Not found" } } }
+    },
+    "/api/v1/accounts/{accountId}/balance": {
+      "get": { "tags": ["accounts"], "summary": "Get available balance", "operationId": "getBalance",
+        "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Balance", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Balance" } } } } } }
+    },
+    "/api/v1/payments": {
+      "post": { "tags": ["payments"], "summary": "Create a payment", "operationId": "createPayment",
+        "parameters": [{ "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentRequest" } } } },
+        "responses": { "201": { "description": "Payment accepted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } }, "409": { "description": "Duplicate idempotency key" } } },
+      "get": { "tags": ["payments"], "summary": "Search payments", "operationId": "searchPayments",
+        "parameters": [{ "name": "accountId", "in": "query", "schema": { "type": "string" } }, { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["PENDING", "COMPLETED", "REVERSED", "FAILED"] } }],
+        "responses": { "200": { "description": "Matching payments", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Payment" } } } } } } }
+    },
+    "/api/v1/payments/{paymentId}": {
+      "get": { "tags": ["payments"], "summary": "Get a payment", "operationId": "getPayment",
+        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The payment", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } } } },
+      "delete": { "tags": ["payments"], "summary": "Cancel a pending payment", "operationId": "cancelPayment", "deprecated": true,
+        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "204": { "description": "Cancelled" } } }
+    },
+    "/api/v1/payments/{paymentId}/reverse": {
+      "put": { "tags": ["payments"], "summary": "Reverse a payment", "operationId": "reversePayment",
+        "parameters": [{ "name": "paymentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Reversed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } } } }
+    },
+    "/api/v1/commissions/calculate": {
+      "post": { "tags": ["commissions"], "summary": "Calculate commission for a transaction", "operationId": "calculateCommission",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentRequest" } } } },
+        "responses": { "200": { "description": "Commission", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Commission" } } } } } }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } },
+    "schemas": {
+      "Account": { "type": "object", "properties": { "id": { "type": "string", "example": "ACC-1001" }, "iban": { "type": "string", "example": "TR330006100519786457841326" }, "currency": { "type": "string", "example": "TRY" }, "status": { "type": "string", "enum": ["ACTIVE", "BLOCKED", "CLOSED"] } } },
+      "OpenAccountRequest": { "type": "object", "required": ["customerId", "currency"], "properties": { "customerId": { "type": "string" }, "currency": { "type": "string", "example": "TRY" } } },
+      "Balance": { "type": "object", "properties": { "available": { "type": "integer", "example": 125050 }, "blocked": { "type": "integer", "example": 0 }, "currency": { "type": "string", "example": "TRY" } } },
+      "PaymentRequest": { "type": "object", "required": ["from", "to", "amount"], "properties": { "from": { "type": "string", "example": "ACC-1001" }, "to": { "type": "string", "example": "ACC-2002" }, "amount": { "type": "integer", "example": 1050 }, "description": { "type": "string", "example": "Rent" } } },
+      "Payment": { "type": "object", "properties": { "id": { "type": "string", "example": "PAY-77" }, "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "REVERSED", "FAILED"] }, "amount": { "type": "integer", "example": 1050 }, "createdAt": { "type": "string", "format": "date-time" } } },
+      "Commission": { "type": "object", "properties": { "amount": { "type": "integer", "example": 250 }, "currency": { "type": "string", "example": "TRY" }, "rule": { "type": "string", "example": "EFT_STANDARD" } } }
+    }
+  },
+  "security": [{ "bearer": [] }]
+}
+;</script>
+<script>/*
+ * Demo backend: answers the requests the Calendoc page would send to a Spring Boot app.
+ * The theme logic mirrors io.github.ozkangunduz.calendoc.theme.ThemeResolver.
+ */
+(function () {
+    'use strict';
+    var THEMES = window.CALENDOC_DEMO_THEMES;
+    var SPEC = window.CALENDOC_DEMO_SPEC;
+
+    var G = 'https://fonts.googleapis.com/css2?display=swap&family=';
+    var FONTS = {
+        system: { family: null, monoFamily: null, cssUrl: null },
+        inter: { family: '"Inter", system-ui, sans-serif', monoFamily: '"JetBrains Mono", ui-monospace, monospace',
+            cssUrl: G + 'Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600' },
+        jakarta: { family: '"Plus Jakarta Sans", system-ui, sans-serif', monoFamily: '"JetBrains Mono", ui-monospace, monospace',
+            cssUrl: G + 'Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600' },
+        plex: { family: '"IBM Plex Sans", system-ui, sans-serif', monoFamily: '"IBM Plex Mono", ui-monospace, monospace',
+            cssUrl: G + 'IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600' },
+        nunito: { family: '"Nunito", system-ui, sans-serif', monoFamily: '"Fira Code", ui-monospace, monospace',
+            cssUrl: G + 'Nunito:wght@400;600;700;800&family=Fira+Code:wght@400;600' }
+    };
+
+    function iso(d) { return d.toISOString().slice(0, 10); }
+    function todayIso() {
+        var n = new Date();
+        return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())).toISOString().slice(0, 10);
+    }
+
+    var demo = window.CalendocDemo = {
+        state: {
+            date: todayIso(),
+            hemisphere: 'north',
+            countries: ['TR', 'US'],
+            theme: 'auto',
+            animation: 'full',
+            font: 'system',
+            links: true
+        }
+    };
+
+    // ---------- date rules (same semantics as DateRule) ----------
+    function md(d) { return (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); }
+    function parseMd(s) { var p = s.split('-'); return parseInt(p[0], 10) * 100 + parseInt(p[1], 10); }
+    function nthAnchor(year, r) {
+        var first = new Date(Date.UTC(year, r.month - 1, 1));
+        var jsDow = r.dayOfWeek % 7; // ISO 1..7 -> JS 0..6
+        if (r.ordinal === -1) {
+            var last = new Date(Date.UTC(year, r.month, 0));
+            last.setUTCDate(last.getUTCDate() - ((last.getUTCDay() - jsDow + 7) % 7));
+            return last;
+        }
+        var d = new Date(first);
+        d.setUTCDate(1 + ((jsDow - first.getUTCDay() + 7) % 7) + (r.ordinal - 1) * 7);
+        return d.getUTCMonth() === r.month - 1 ? d : null;
+    }
+    function matches(rule, date) {
+        if (rule.type === 'fixed') {
+            var m = md(date), from = parseMd(rule.from), to = parseMd(rule.to);
+            return from <= to ? (m >= from && m <= to) : (m >= from || m <= to);
+        }
+        for (var y = -1; y <= 1; y++) {
+            var a = nthAnchor(date.getUTCFullYear() + y, rule);
+            if (!a) continue;
+            var start = a.getTime() - rule.before * 864e5, end = a.getTime() + rule.after * 864e5;
+            if (date.getTime() >= start && date.getTime() <= end) return true;
+        }
+        return false;
+    }
+    function length(rule) {
+        if (rule.type !== 'fixed') return rule.before + rule.after + 1;
+        var d0 = new Date(Date.UTC(2024, 0, 1));
+        var doy = function (s) { var p = s.split('-'); return (Date.UTC(2024, p[0] - 1, p[1]) - d0) / 864e5 + 1; };
+        var a = doy(rule.from), b = doy(rule.to);
+        return b >= a ? b - a + 1 : 366 - a + b + 1;
+    }
+
+    function active() {
+        var c = demo.state.countries;
+        return THEMES.filter(function (t) { return !t.country || c.indexOf(t.country) >= 0; });
+    }
+    function season(date, list) {
+        var d = new Date(date);
+        if (demo.state.hemisphere === 'south') d.setUTCMonth(d.getUTCMonth() + 6);
+        var seasons = list.filter(function (t) { return t.kind === 'season'; });
+        return seasons.filter(function (t) { return matches(t.rule, d); })[0] || seasons[0];
+    }
+    function effectsOf(h, s) {
+        var out = [];
+        h.effects.forEach(function (e) {
+            (e === 'season' ? s.effects : [e]).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
+        });
+        return out;
+    }
+    function resolve(date, pinned) {
+        var list = active();
+        var s = season(date, list);
+        var h = null;
+        if (pinned) {
+            var p = list.filter(function (t) { return t.id === pinned; })[0];
+            if (p && p.kind === 'season') return view(p, p.effects, p.palette, p.id, null);
+            h = p || null;
+        } else {
+            list.filter(function (t) { return t.kind === 'holiday' && matches(t.rule, date); }).forEach(function (t) {
+                if (!h || t.priority > h.priority || (t.priority === h.priority && length(t.rule) < length(h.rule))) h = t;
+            });
+        }
+        if (!h) return view(s, s.effects, s.palette, s.id, null);
+        return view(h, effectsOf(h, s), h.palette || s.palette, s.id, h.id);
+    }
+    function view(t, effects, palette, seasonId, holidayId) {
+        return { id: t.id, name: t.name, palette: palette, effects: effects, season: seasonId, holiday: holidayId };
+    }
+
+    demo.config = function (requested) {
+        var st = demo.state;
+        var date = new Date(st.date + 'T00:00:00Z');
+        var pin = requested && requested !== 'auto' ? requested : (st.theme !== 'auto' ? st.theme : null);
+        return {
+            title: SPEC.info.title,
+            theme: resolve(date, pin),
+            pinned: !!pin,
+            themes: active().map(function (t) { return { id: t.id, name: t.name, kind: t.kind, country: t.country }; }),
+            themeSwitcher: true,
+            animation: st.animation,
+            animationSwitcher: true,
+            search: true,
+            links: st.links ? [
+                { type: 'teams', label: 'Teams channel', url: 'https://teams.microsoft.com/' },
+                { type: 'email', label: 'Mail the team', url: 'mailto:payments-team@example.com' },
+                { type: 'github', label: 'Repository', url: 'https://github.com/Ozkan-Gunduz/calendoc' }
+            ] : [],
+            serversBar: false,
+            docExpansion: 'none',
+            font: FONTS[st.font] || FONTS.system,
+            swaggerConfigUrl: 'demo/swagger-config',
+            swaggerUiBase: '',
+            today: iso(date)
+        };
+    };
+    demo.themes = THEMES;
+    demo.fonts = FONTS;
+
+    // ---------- fake backend ----------
+    var realFetch = window.fetch.bind(window);
+    function json(body) {
+        return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    }
+    window.fetch = function (input, init) {
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (url.indexOf('demo/config.json') === 0) {
+            var q = url.split('?')[1] || '';
+            var m = /(?:^|&)theme=([^&]+)/.exec(q);
+            return json(demo.config(m ? decodeURIComponent(m[1]) : null));
+        }
+        if (url.indexOf('demo/swagger-config') === 0) {
+            return json({ spec: SPEC, defaultModelsExpandDepth: 0, validatorUrl: null });
+        }
+        return realFetch(input, init);
+    };
+})();
+</script>
+<script>/*
+ * Calendoc emblems: one original badge-style logo per theme (SVG, viewBox 0 0 120 120).
+ * Drawn for dark backgrounds (header bar and hero card). Unknown themes fall back to their season,
+ * then to a calendar.
+ */
+(function () {
+    'use strict';
+
+    function badge(inner, ring) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+            '<circle cx="60" cy="60" r="56" fill="rgba(255,255,255,0.12)" stroke="' + (ring || 'rgba(255,255,255,0.55)') + '" stroke-width="3"/>' +
+            '<circle cx="60" cy="60" r="49" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="2 4"/>' +
+            inner + '</svg>';
+    }
+
+    function star(cx, cy, r, rot, fill) {
+        var pts = [];
+        for (var i = 0; i < 10; i++) {
+            var rad = (i % 2 ? r * 0.42 : r);
+            var a = (rot || -90) * Math.PI / 180 + i * Math.PI / 5;
+            pts.push((cx + rad * Math.cos(a)).toFixed(2) + ',' + (cy + rad * Math.sin(a)).toFixed(2));
+        }
+        return '<polygon points="' + pts.join(' ') + '" fill="' + fill + '"/>';
+    }
+
+    function snowflake() {
+        var arm = '<g stroke="#ffffff" stroke-width="4" stroke-linecap="round">' +
+            '<path d="M60 60 V22"/><path d="M60 34 l-9 -9 M60 34 l9 -9 M60 46 l-7 -7 M60 46 l7 -7"/></g>';
+        var out = '';
+        for (var i = 0; i < 6; i++) out += '<g transform="rotate(' + (i * 60) + ' 60 60)">' + arm + '</g>';
+        return out + '<circle cx="60" cy="60" r="6" fill="#ffffff"/>';
+    }
+
+    // Turkish flag motif (crescent and star) with a date ribbon
+    function trDay(label) {
+        return badge(
+            '<circle cx="60" cy="60" r="44" fill="#e30a17"/>' +
+            '<circle cx="50" cy="52" r="21" fill="#ffffff"/>' +
+            '<circle cx="55.5" cy="52" r="17" fill="#e30a17"/>' +
+            star(79, 52, 10, -18, '#ffffff') +
+            '<path d="M18 80 h84 l-6 9 6 9 h-84 l6 -9 z" fill="#ffffff"/>' +
+            '<text x="60" y="94" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="12.5" font-weight="800" fill="#c8102e" letter-spacing=".5">' + label + '</text>',
+            '#ffffff');
+    }
+
+    var E = {
+        calendar: badge(
+            '<rect x="30" y="34" width="60" height="54" rx="9" fill="none" stroke="#fff" stroke-width="5"/>' +
+            '<path d="M30 50 h60 M45 26 v14 M75 26 v14" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
+            '<circle cx="60" cy="69" r="7" fill="#fff"/>'),
+
+        winter: badge(snowflake()),
+
+        spring: badge(
+            '<path d="M60 96 C60 80 58 72 60 62" stroke="#7cc47f" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+            '<path d="M60 84 C48 84 40 76 40 70 C50 70 58 76 60 84 z" fill="#7cc47f"/>' +
+            [0, 72, 144, 216, 288].map(function (a) {
+                return '<ellipse cx="60" cy="34" rx="11" ry="16" fill="#f7b6cf" transform="rotate(' + a + ' 60 50)"/>';
+            }).join('') +
+            '<circle cx="60" cy="50" r="9" fill="#ffd166"/>'),
+
+        summer: badge(
+            '<circle cx="60" cy="52" r="20" fill="#ffd166"/>' +
+            [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(function (a) {
+                return '<path d="M60 22 v-8" stroke="#ffd166" stroke-width="4" stroke-linecap="round" transform="rotate(' + a + ' 60 52)"/>';
+            }).join('') +
+            '<path d="M14 78 q12 -10 23 0 t23 0 t23 0 t23 0 v24 h-92 z" fill="#4cc9f0"/>' +
+            '<path d="M14 88 q12 -8 23 0 t23 0 t23 0 t23 0" stroke="#ffffff" stroke-width="3" fill="none" opacity=".8"/>' +
+            '<path d="M70 84 l22 -30 q4 -4 3 3 l-17 31 z" fill="#f4a300" stroke="#fff" stroke-width="2"/>'),
+
+        autumn: badge(
+            '<path d="M60 22 L68 42 L86 34 L80 54 L98 60 L80 68 L86 88 L66 78 L60 96 L54 78 L34 88 L40 68 L22 60 L40 54 L34 34 L52 42 Z" fill="#e9893b"/>' +
+            '<path d="M60 96 V44 M60 66 L76 56 M60 66 L44 56 M60 80 L72 74 M60 80 L48 74" stroke="#9c3d12" stroke-width="3" stroke-linecap="round" fill="none"/>'),
+
+        christmas: badge(
+            star(60, 24, 10, -90, '#ffd54f') +
+            '<path d="M60 30 L80 56 H70 L88 78 H74 L94 98 H26 L46 78 H32 L50 56 H40 Z" fill="#2e9d5b"/>' +
+            '<rect x="54" y="98" width="12" height="8" fill="#8d5a2b"/>' +
+            '<circle cx="52" cy="62" r="3.4" fill="#ff5252"/><circle cx="70" cy="74" r="3.4" fill="#ffd54f"/>' +
+            '<circle cx="46" cy="88" r="3.4" fill="#4fc3f7"/><circle cx="76" cy="90" r="3.4" fill="#ff5252"/>' +
+            '<circle cx="60" cy="84" r="3.4" fill="#ffffff"/>' +
+            '<path d="M44 70 Q60 78 74 66 M38 94 Q60 100 84 92" stroke="#ffffff" stroke-width="2" fill="none" opacity=".7"/>'),
+
+        'new-year': badge(
+            [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(function (a, i) {
+                var c = ['#ffd54f', '#ffffff', '#ff8a80'][i % 3];
+                return '<g transform="rotate(' + a + ' 60 52)"><path d="M60 40 V18" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>' +
+                    '<circle cx="60" cy="13" r="3" fill="' + c + '"/></g>';
+            }).join('') +
+            '<circle cx="60" cy="52" r="7" fill="#ffd54f"/>' +
+            '<text class="cd-year" x="60" y="98" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="20" font-weight="800" fill="#ffffff">NEW YEAR</text>'),
+
+        'valentines-day': badge(
+            '<path d="M60 96 C24 72 22 50 32 38 C42 26 56 30 60 42 C64 30 78 26 88 38 C98 50 96 72 60 96 Z" fill="#ff4d7e"/>' +
+            '<path d="M38 46 C42 38 50 38 52 44" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>'),
+
+        'womens-day': badge(
+            '<path d="M60 98 V62" stroke="#7cc47f" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M60 88 C70 76 82 74 86 76 C82 86 72 90 60 88 Z" fill="#7cc47f"/>' +
+            '<path d="M40 34 C40 54 48 64 60 64 C72 64 80 54 80 34 L70 44 L60 28 L50 44 Z" fill="#d9a7ff"/>' +
+            '<path d="M60 28 L60 64" stroke="#b57edc" stroke-width="2"/>'),
+
+        'tr-childrens-day': trDay('23 NİSAN'),
+        'tr-youth-day': trDay('19 MAYIS'),
+        'tr-victory-day': trDay('30 AĞUSTOS'),
+        'tr-republic-day': trDay('29 EKİM'),
+
+        'tr-ataturk-commemoration': badge(
+            '<text x="60" y="58" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#ffffff">10 KASIM</text>' +
+            '<path d="M38 68 H82" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>' +
+            '<text x="60" y="88" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="rgba(255,255,255,.85)">09.05</text>',
+            'rgba(255,255,255,0.35)'),
+
+        'us-independence-day': badge(
+            '<circle cx="60" cy="60" r="44" fill="#1d3a8a"/>' +
+            '<clipPath id="cd-us-clip"><circle cx="60" cy="60" r="44"/></clipPath>' +
+            '<g clip-path="url(#cd-us-clip)">' +
+            [72, 84, 96].map(function (y) { return '<rect x="0" y="' + y + '" width="120" height="6" fill="#c8102e"/>'; }).join('') +
+            [78, 90].map(function (y) { return '<rect x="0" y="' + y + '" width="120" height="6" fill="#ffffff"/>'; }).join('') +
+            '</g>' +
+            star(60, 44, 22, -90, '#ffffff')),
+
+        'us-thanksgiving': badge(
+            '<path d="M60 34 q2 -10 10 -12" stroke="#5b8c3a" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+            '<ellipse cx="44" cy="66" rx="18" ry="26" fill="#e67e22"/><ellipse cx="76" cy="66" rx="18" ry="26" fill="#e67e22"/>' +
+            '<ellipse cx="60" cy="66" rx="16" ry="28" fill="#f39c3d"/>' +
+            '<path d="M60 40 V92 M46 44 Q40 66 46 88 M74 44 Q80 66 74 88" stroke="#c0601a" stroke-width="2" fill="none"/>'),
+
+        'us-halloween': badge(
+            '<path d="M60 32 q1 -9 9 -11" stroke="#5b8c3a" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+            '<ellipse cx="60" cy="66" rx="38" ry="30" fill="#f57c00"/>' +
+            '<path d="M42 56 l8 -10 l8 10 z M62 56 l8 -10 l8 10 z" fill="#2b1838"/>' +
+            '<path d="M38 72 q22 18 44 0 l-6 4 -5 -5 -5 6 -6 -6 -6 6 -5 -5 z" fill="#2b1838"/>')
+    };
+
+    /** @param today ISO date (yyyy-MM-dd) the theme was picked for */
+    function forTheme(theme, today) {
+        if (!theme) return E.calendar;
+        var svg = E[theme.id] || E[theme.season] || E.calendar;
+        if (theme.id === 'new-year') {
+            // show the year that is starting
+            var parts = String(today || '').split('-');
+            var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+            if (!y) { var now = new Date(); y = now.getFullYear(); m = now.getMonth() + 1; }
+            var year = m === 12 ? y + 1 : y;
+            svg = svg.replace('>NEW YEAR<', '>' + year + '<');
+        }
+        return svg;
+    }
+
+    window.Calendoc = window.Calendoc || {};
+    window.Calendoc.emblems = { all: E, forTheme: forTheme };
+})();
+</script>
+<script>/*
+ * Calendoc hero + launcher: a compact intro built from the OpenAPI document, followed by tag cards
+ * that take you straight to the endpoints, and a sticky tag bar once you scroll past them.
+ * Replaces Swagger UI's long info / servers block.
+ */
+(function () {
+    'use strict';
+
+    var METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'];
+
+    // ---------------------------------------------------------------- tiny, safe Markdown
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function safeUrl(u) {
+        u = String(u || '').trim();
+        return /^(https?:|mailto:|#)/i.test(u) ? u : null;
+    }
+    function inline(text) {
+        var codes = [];
+        var s = esc(text).replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+        s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, url) {
+            var u = safeUrl(url.replace(/&amp;/g, '&'));
+            return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label;
+        });
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+        return s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return '<code>' + codes[+i] + '</code>'; });
+    }
+    function markdown(src) {
+        var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+        var out = [], i = 0, para = [];
+        function flush() { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } }
+        while (i < lines.length) {
+            var l = lines[i];
+            var h = /^(#{1,4})\s+(.*)$/.exec(l);
+            if (/^```/.test(l)) {
+                flush(); var code = []; i++;
+                while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
+                i++; out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+            } else if (h) {
+                flush(); out.push('<h4>' + inline(h[2]) + '</h4>'); i++;
+            } else if (/^\s*[-*]\s+/.test(l)) {
+                flush(); out.push('<ul>');
+                while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) out.push('<li>' + inline(lines[i++].replace(/^\s*[-*]\s+/, '')) + '</li>');
+                out.push('</ul>');
+            } else if (/^\s*\d+[.)]\s+/.test(l)) {
+                flush(); out.push('<ol>');
+                while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) out.push('<li>' + inline(lines[i++].replace(/^\s*\d+[.)]\s+/, '')) + '</li>');
+                out.push('</ol>');
+            } else if (/^\s*\|/.test(l)) {
+                flush(); var rows = [];
+                while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+                out.push('<div class="cd-table"><table>');
+                rows.forEach(function (r, k) {
+                    if (/^\s*\|[\s:|-]+\|\s*$/.test(r)) return;
+                    var cells = r.trim().replace(/^\||\|$/g, '').split('|');
+                    var tag = k === 0 ? 'th' : 'td';
+                    out.push('<tr>' + cells.map(function (c) { return '<' + tag + '>' + inline(c.trim()) + '</' + tag + '>'; }).join('') + '</tr>');
+                });
+                out.push('</table></div>');
+            } else if (/^>\s?/.test(l)) {
+                flush(); var q = [];
+                while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, ''));
+                out.push('<blockquote>' + inline(q.join(' ')) + '</blockquote>');
+            } else if (!l.trim()) {
+                flush(); i++;
+            } else {
+                para.push(l.trim()); i++;
+            }
+        }
+        flush();
+        return out.join('');
+    }
+    /** First paragraph as the lead; everything after it is "more". */
+    function splitLead(src) {
+        var text = String(src || '').trim();
+        var m = /\n\s*\n/.exec(text);
+        if (!m) return { lead: text, rest: '' };
+        return { lead: text.slice(0, m.index), rest: text.slice(m.index).trim() };
+    }
+
+    // ---------------------------------------------------------------- model
+    function model(spec) {
+        var tagsMeta = {}, order = [];
+        (spec.tags || []).forEach(function (t) { tagsMeta[t.name] = t; order.push(t.name); });
+        var tags = {}, total = 0;
+        Object.keys(spec.paths || {}).forEach(function (p) {
+            METHODS.forEach(function (m) {
+                var op = (spec.paths[p] || {})[m];
+                if (!op) return;
+                total++;
+                var name = (op.tags && op.tags[0]) || 'default';
+                if (!tags[name]) { tags[name] = { name: name, count: 0, methods: {}, ops: [] }; if (order.indexOf(name) < 0) order.push(name); }
+                tags[name].count++;
+                tags[name].methods[m] = (tags[name].methods[m] || 0) + 1;
+                tags[name].ops.push({ method: m, path: p, summary: op.summary || '' });
+            });
+        });
+        return {
+            info: spec.info || {},
+            version: spec.openapi || spec.swagger || '',
+            secured: !!((spec.components && spec.components.securitySchemes && Object.keys(spec.components.securitySchemes).length) ||
+                (spec.securityDefinitions && Object.keys(spec.securityDefinitions).length)),
+            total: total,
+            tags: order.filter(function (n) { return tags[n]; }).map(function (n) {
+                var t = tags[n];
+                t.description = (tagsMeta[n] && tagsMeta[n].description) || '';
+                return t;
+            })
+        };
+    }
+
+    // ---------------------------------------------------------------- render
+    function renderHero(el, md, opts) {
+        var info = md.info, parts = splitLead(info.description);
+        var pills = [];
+        if (info.contact) {
+            if (info.contact.email && safeUrl('mailto:' + info.contact.email)) pills.push('<a class="cd-pill" href="mailto:' + esc(info.contact.email) + '">' + esc(info.contact.name || info.contact.email) + '</a>');
+            else if (safeUrl(info.contact.url)) pills.push('<a class="cd-pill" href="' + esc(info.contact.url) + '" target="_blank" rel="noopener noreferrer">' + esc(info.contact.name || 'Contact') + '</a>');
+        }
+        if (info.license && info.license.name) {
+            pills.push(safeUrl(info.license.url)
+                ? '<a class="cd-pill" href="' + esc(info.license.url) + '" target="_blank" rel="noopener noreferrer">' + esc(info.license.name) + '</a>'
+                : '<span class="cd-pill">' + esc(info.license.name) + '</span>');
+        }
+        if (safeUrl(info.termsOfService)) pills.push('<a class="cd-pill" href="' + esc(info.termsOfService) + '" target="_blank" rel="noopener noreferrer">Terms</a>');
+
+        el.innerHTML =
+            '<div class="cd-hero-main">' +
+            '<h2 class="cd-hero-title">' + esc(info.title || opts.title || 'API') +
+            (info.version ? ' <span class="cd-chip">v' + esc(info.version) + '</span>' : '') + '</h2>' +
+            '<div class="cd-hero-lead">' + markdown(parts.lead) + '</div>' +
+            (parts.rest ? '<div class="cd-hero-more" id="cd-hero-more" hidden>' + markdown(parts.rest) + '</div>' : '') +
+            ((parts.rest || pills.length) ? '<div class="cd-hero-foot">' +
+                (parts.rest ? '<button type="button" class="cd-more" id="cd-more" aria-expanded="false" aria-controls="cd-hero-more">Read the full description</button>' : '') +
+                pills.join('') + '</div>' : '') +
+            '</div>' +
+            '<div class="cd-hero-emblem" id="cd-hero-emblem" aria-hidden="true"></div>';
+
+        var more = el.querySelector('#cd-more');
+        if (more) more.addEventListener('click', function () {
+            var box = el.querySelector('#cd-hero-more');
+            box.hidden = !box.hidden;
+            more.setAttribute('aria-expanded', String(!box.hidden));
+            more.textContent = box.hidden ? 'Read the full description' : 'Show less';
+        });
+    }
+
+    function sampleQuery(md) {
+        var t = md.tags[0];
+        if (!t || !t.ops.length) return 'get';
+        var words = (t.ops[0].summary || t.ops[0].path).split(/\s+/).slice(0, 2).join(' ');
+        return words.toLowerCase();
+    }
+
+    function renderLauncher(el, md, opts) {
+        if (!md.tags.length) { el.hidden = true; document.body.classList.remove('cd-has-launcher'); return; }
+        el.hidden = false;
+        document.body.classList.toggle('cd-has-launcher', !!opts.search);
+        el.innerHTML =
+            '<div class="cd-launcher-head"><h3>' + md.tags.length + (md.tags.length === 1 ? ' area' : ' areas') +
+            ' · ' + md.total + ' endpoints</h3>' +
+            (opts.search ? '<label class="cd-launch-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+                '<input id="cd-launch-search" type="search" autocomplete="off" aria-label="Search endpoints" placeholder="Search endpoints…  try &quot;' + esc(sampleQuery(md)) + '&quot;">' +
+                '<kbd>' + (/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘ K' : 'Ctrl K') + '</kbd></label>' : '') +
+            '</div>';
+
+        var input = el.querySelector('#cd-launch-search');
+        if (input) {
+            input.addEventListener('input', function () { var v = input.value; input.value = ''; opts.openSearch(v); });
+            input.addEventListener('focus', function () { if (!input.value) { input.blur(); opts.openSearch(''); } });
+        }
+    }
+
+    function renderTagbar(el, md, opts, launcher) {
+        el.innerHTML = '<div class="cd-tagbar-inner">' + md.tags.map(function (t) {
+            return '<button type="button" data-tag="' + esc(t.name) + '">' + esc(t.name) + ' <span>' + t.count + '</span></button>';
+        }).join('') + '</div>';
+        el.querySelectorAll('button').forEach(function (b) {
+            b.addEventListener('click', function () { opts.openTag(b.getAttribute('data-tag')); });
+        });
+        if (window.IntersectionObserver) {
+            if (renderTagbar.io) renderTagbar.io.disconnect();
+            // the sticky header covers the top of the viewport, so leave it out
+            var headerH = (document.querySelector('.cd-header') || { offsetHeight: 54 }).offsetHeight;
+            var io = renderTagbar.io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    var past = !e.isIntersecting && e.boundingClientRect.top < headerH;
+                    el.classList.toggle('cd-show', past);
+                    document.body.classList.toggle('cd-past-launcher', past);
+                });
+            }, { rootMargin: '-' + headerH + 'px 0px 0px 0px' });
+            io.observe(launcher);
+        }
+    }
+
+    /** Highlights the tag whose section is on screen. */
+    function trackActive(tagbar) {
+        if (!window.IntersectionObserver) return;
+        if (trackActive.io) trackActive.io.disconnect();
+        var io = trackActive.io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                var name = e.target.getAttribute('data-tag');
+                tagbar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('cd-active', b.getAttribute('data-tag') === name); });
+            });
+        }, { rootMargin: '-120px 0px -60% 0px' });
+        document.querySelectorAll('.swagger-ui .opblock-tag[data-tag]').forEach(function (h) { io.observe(h); });
+    }
+
+    window.Calendoc = window.Calendoc || {};
+    window.Calendoc.hero = {
+        markdown: markdown,
+        model: model,
+        render: function (spec, opts) {
+            var md = model(spec);
+            renderHero(document.getElementById('cd-hero'), md, opts);
+            var launcher = document.getElementById('cd-launcher');
+            renderLauncher(launcher, md, opts);
+            var tagbar = document.getElementById('cd-tagbar');
+            renderTagbar(tagbar, md, opts, launcher);
+            setTimeout(function () { trackActive(tagbar); }, 300);
+            return md;
+        }
+    };
+})();
+</script>
+<script>/*
+ * Calendoc effects: original, lightweight animations.
+ *   canvas: snow, confetti, hearts, petals, leaves, balloons, fireworks
+ *   DOM:    santa (flying sleigh), surfer (waves), bunting / bunting-tr (pennant garland)
+ * Modes: "full" (whole page), "header" (inside the header bar only), "off".
+ * Unknown effect ids are ignored. Visitors who ask their OS for reduced motion never see animations.
+ */
+(function () {
+    'use strict';
+
+    var reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function rand(min, max) { return min + Math.random() * (max - min); }
+    function pick(list, fallback) { return list && list.length ? list[Math.floor(Math.random() * list.length)] : fallback; }
+
+    var SNOW = ['#a9c4de', '#c3d6ea', '#d9e6f2'];
+
+    // summer things, drawn around (0,0) with radius r
+    var BEACH = [
+        function ball(g, r) {
+            var cols = ['#ef476f', '#ffd166', '#06aed5', '#ffffff', '#ef476f', '#06aed5'];
+            for (var i = 0; i < 6; i++) {
+                g.fillStyle = cols[i]; g.beginPath(); g.moveTo(0, 0);
+                g.arc(0, 0, r, i * Math.PI / 3, (i + 1) * Math.PI / 3); g.closePath(); g.fill();
+            }
+            g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r * 0.22, 0, 6.283); g.fill();
+            g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke();
+        },
+        function icecream(g, r) {
+            g.fillStyle = '#e9b872'; g.beginPath(); g.moveTo(-r * 0.45, -r * 0.05); g.lineTo(r * 0.45, -r * 0.05); g.lineTo(0, r * 1.05); g.closePath(); g.fill();
+            g.strokeStyle = 'rgba(150,90,30,.5)'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(-r * 0.25, 0); g.lineTo(r * 0.12, r * 0.6); g.moveTo(r * 0.25, 0); g.lineTo(-r * 0.12, r * 0.6); g.stroke();
+            g.fillStyle = '#ff8fab'; g.beginPath(); g.arc(-r * 0.2, -r * 0.25, r * 0.38, 0, 6.283); g.fill();
+            g.fillStyle = '#9be7c4'; g.beginPath(); g.arc(r * 0.22, -r * 0.3, r * 0.36, 0, 6.283); g.fill();
+            g.fillStyle = '#c1121f'; g.beginPath(); g.arc(0, -r * 0.7, r * 0.12, 0, 6.283); g.fill();
+        },
+        function starfish(g, r) {
+            g.fillStyle = '#f4845f'; g.strokeStyle = '#f4845f'; g.lineJoin = 'round'; g.lineWidth = r * 0.25;
+            g.beginPath();
+            for (var i = 0; i < 10; i++) {
+                var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r * 0.9;
+                g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
+            }
+            g.closePath(); g.fill(); g.stroke();
+            g.fillStyle = 'rgba(255,255,255,.7)';
+            for (var k = 0; k < 5; k++) { var b = -Math.PI / 2 + k * 2 * Math.PI / 5; g.beginPath(); g.arc(Math.cos(b) * r * 0.45, Math.sin(b) * r * 0.45, r * 0.06, 0, 6.283); g.fill(); }
+        },
+        function watermelon(g, r) {
+            g.fillStyle = '#2d6a4f'; g.beginPath(); g.arc(0, -r * 0.2, r, 0, Math.PI); g.closePath(); g.fill();
+            g.fillStyle = '#d8f3dc'; g.beginPath(); g.arc(0, -r * 0.2, r * 0.86, 0, Math.PI); g.closePath(); g.fill();
+            g.fillStyle = '#ef476f'; g.beginPath(); g.arc(0, -r * 0.2, r * 0.76, 0, Math.PI); g.closePath(); g.fill();
+            g.fillStyle = '#1b1b1b';
+            [[-0.35, 0.15], [0, 0.3], [0.35, 0.15], [-0.15, 0.05], [0.18, 0.05]].forEach(function (q) {
+                g.beginPath(); g.ellipse(q[0] * r, q[1] * r - r * 0.1, r * 0.05, r * 0.09, 0, 0, 6.283); g.fill();
+            });
+        },
+        function sun(g, r) {
+            g.strokeStyle = '#ffb703'; g.lineWidth = r * 0.14; g.lineCap = 'round';
+            for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.stroke(); }
+            g.fillStyle = '#ffd166'; g.beginPath(); g.arc(0, 0, r * 0.48, 0, 6.283); g.fill();
+        }
+    ];
+
+    // ---------------------------------------------------------------- canvas particle systems
+    var systems = {
+        snow: {
+            count: 70,
+            make: function (W, H, c, initial, s) {
+                return { x: rand(0, W), y: initial ? rand(0, H) : rand(-30, -4), r: rand(1.2, 3.6) * s,
+                    vy: rand(18, 45) * s, ph: rand(0, 6.3), sway: rand(10, 30) * s, color: pick(SNOW) };
+            },
+            step: function (p, dt, t) { p.y += p.vy * dt; p.dx = p.x + Math.sin(t / 1300 + p.ph) * p.sway; },
+            draw: function (g, p) {
+                g.globalAlpha = 0.85; g.fillStyle = p.color;
+                g.beginPath(); g.arc(p.dx, p.y, p.r, 0, 6.283); g.fill();
+            }
+        },
+        confetti: {
+            count: 55,
+            make: function (W, H, c, initial, s) {
+                return { x: rand(0, W), y: initial ? rand(0, H) : rand(-30, -4), w: rand(5, 9) * s, h: rand(8, 14) * s,
+                    vy: rand(35, 70) * s, vx: rand(-15, 15) * s, rot: rand(0, 3.14), vr: rand(-3, 3), color: pick(c, '#c9a227') };
+            },
+            step: function (p, dt) { p.y += p.vy * dt; p.x += p.vx * dt; p.rot += p.vr * dt; p.dx = p.x; },
+            draw: function (g, p) {
+                g.save(); g.globalAlpha = 0.9; g.translate(p.dx, p.y); g.rotate(p.rot); g.scale(1, Math.cos(p.rot * 2));
+                g.fillStyle = p.color; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+            }
+        },
+        hearts: {
+            count: 20, rising: true,
+            make: function (W, H, c, initial, s) {
+                return { x: rand(0, W), y: initial ? rand(0, H) : H + rand(5, 30), sz: rand(8, 16) * s,
+                    vy: -rand(18, 35) * s, ph: rand(0, 6.3), color: pick(c, '#e91e63') };
+            },
+            step: function (p, dt, t) { p.y += p.vy * dt; p.dx = p.x + Math.sin(t / 900 + p.ph) * 14; },
+            draw: function (g, p) {
+                var z = p.sz, x = p.dx, y = p.y;
+                g.globalAlpha = 0.8; g.fillStyle = p.color; g.beginPath();
+                g.moveTo(x, y + z * 0.3);
+                g.bezierCurveTo(x, y, x - z / 2, y, x - z / 2, y + z * 0.3);
+                g.bezierCurveTo(x - z / 2, y + z * 0.6, x, y + z * 0.8, x, y + z);
+                g.bezierCurveTo(x, y + z * 0.8, x + z / 2, y + z * 0.6, x + z / 2, y + z * 0.3);
+                g.bezierCurveTo(x + z / 2, y, x, y, x, y + z * 0.3);
+                g.fill();
+            }
+        },
+        petals: {
+            count: 34,
+            make: function (W, H, c, initial, s) {
+                return { x: rand(0, W), y: initial ? rand(0, H) : rand(-30, -4), rx: rand(4, 7) * s, ry: rand(2.5, 4) * s,
+                    vy: rand(20, 40) * s, ph: rand(0, 6.3), sway: rand(20, 50) * s, rot: rand(0, 6.3), vr: rand(-2, 2),
+                    color: pick(c, '#f6b8d1') };
+            },
+            step: function (p, dt, t) { p.y += p.vy * dt; p.rot += p.vr * dt; p.dx = p.x + Math.sin(t / 1600 + p.ph) * p.sway; },
+            draw: function (g, p) {
+                g.save(); g.globalAlpha = 0.85; g.translate(p.dx, p.y); g.rotate(p.rot);
+                g.fillStyle = p.color; g.beginPath(); g.ellipse(0, 0, p.rx, p.ry * Math.abs(Math.cos(p.rot)) + 1, 0, 0, 6.283); g.fill();
+                g.restore();
+            }
+        },
+        leaves: {
+            count: 26,
+            make: function (W, H, c, initial, s) {
+                return { x: rand(0, W), y: initial ? rand(0, H) : rand(-30, -4), sz: rand(9, 16) * s,
+                    vy: rand(28, 55) * s, ph: rand(0, 6.3), sway: rand(25, 60) * s, rot: rand(0, 6.3), vr: rand(-2.5, 2.5),
+                    color: pick(c, '#d9822b') };
+            },
+            step: function (p, dt, t) { p.y += p.vy * dt; p.rot += p.vr * dt; p.dx = p.x + Math.sin(t / 1400 + p.ph) * p.sway; },
+            draw: function (g, p) {
+                var z = p.sz;
+                g.save(); g.globalAlpha = 0.9; g.translate(p.dx, p.y); g.rotate(p.rot); g.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(p.rot)));
+                g.fillStyle = p.color; g.beginPath();
+                g.moveTo(0, -z); g.quadraticCurveTo(z * 0.9, -z * 0.2, 0, z); g.quadraticCurveTo(-z * 0.9, -z * 0.2, 0, -z);
+                g.fill();
+                g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -z); g.lineTo(0, z * 1.25); g.stroke();
+                g.restore();
+            }
+        },
+        balloons: {
+            count: 14, rising: true,
+            make: function (W, H, c, initial, s) {
+                return { x: rand(0, W), y: initial ? rand(H * 0.3, H) : H + rand(20, 60), r: rand(11, 17) * s,
+                    vy: -rand(25, 45) * s, ph: rand(0, 6.3), color: pick(c, '#e30a17'), s: s };
+            },
+            step: function (p, dt, t) { p.y += p.vy * dt; p.dx = p.x + Math.sin(t / 1500 + p.ph) * 12 * p.s; },
+            draw: function (g, p) {
+                var r = p.r, x = p.dx, y = p.y;
+                g.globalAlpha = 0.92;
+                g.strokeStyle = 'rgba(80,80,80,.55)'; g.lineWidth = 1; g.beginPath();
+                g.moveTo(x, y + r * 1.25); g.bezierCurveTo(x - 6, y + r * 2, x + 6, y + r * 2.6, x, y + r * 3.4); g.stroke();
+                g.fillStyle = p.color; g.beginPath(); g.ellipse(x, y, r, r * 1.2, 0, 0, 6.283); g.fill();
+                g.beginPath(); g.moveTo(x, y + r * 1.15); g.lineTo(x - 3, y + r * 1.35); g.lineTo(x + 3, y + r * 1.35); g.closePath(); g.fill();
+                g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(x - r * 0.35, y - r * 0.4, r * 0.22, r * 0.35, -0.5, 0, 6.283); g.fill();
+            },
+            outsideTop: function (p) { return p.y < -p.r * 4; }
+        },
+        beach: {
+            count: 14, rising: true,
+            make: function (W, H, c, initial, s) {
+                return { x: rand(0, W), y: initial ? rand(0, H) : H + rand(20, 60), sz: rand(24, 36) * s,
+                    vy: -rand(16, 30) * s, vx: rand(6, 18) * s, ph: rand(0, 6.3), rot: rand(-0.4, 0.4), vr: rand(-0.6, 0.6),
+                    kind: Math.floor(rand(0, BEACH.length)) };
+            },
+            step: function (p, dt, t) {
+                p.y += p.vy * dt; p.x += p.vx * dt * 0.3; p.rot += p.vr * dt;
+                p.dx = p.x + Math.sin(t / 1700 + p.ph) * 18;
+            },
+            draw: function (g, p) {
+                g.save(); g.globalAlpha = 0.95; g.translate(p.dx, p.y); g.rotate(p.rot);
+                BEACH[p.kind](g, p.sz / 2); g.restore();
+            },
+            outsideTop: function (p) { return p.y < -p.sz * 2; }
+        },
+        fireworks: {
+            custom: true,
+            init: function (st) { st.rockets = []; st.sparks = []; st.next = 0.3; },
+            frame: function (g, st, dt, W, H, c, s, header) {
+                st.next -= dt;
+                if (st.next <= 0) {
+                    st.next = header ? rand(0.9, 1.8) : rand(0.5, 1.3);
+                    st.rockets.push({ x: rand(W * 0.1, W * 0.9), y: H, vy: -rand(H * 0.9, H * 1.25),
+                        top: rand(H * 0.12, H * (header ? 0.6 : 0.45)), color: pick(c, '#ffd166') });
+                }
+                st.rockets = st.rockets.filter(function (r) {
+                    r.y += r.vy * dt;
+                    g.globalAlpha = 0.9; g.strokeStyle = r.color; g.lineWidth = 2 * s;
+                    g.beginPath(); g.moveTo(r.x, r.y); g.lineTo(r.x, r.y + 10 * s); g.stroke();
+                    if (r.y > r.top) return true;
+                    var n = header ? 18 : 40;
+                    for (var i = 0; i < n; i++) {
+                        var a = (i / n) * 6.283 + rand(-0.1, 0.1), v = rand(60, 160) * s;
+                        st.sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+                            life: 0, max: rand(0.9, 1.5), color: Math.random() < 0.7 ? r.color : pick(c, '#ffffff') });
+                    }
+                    return false;
+                });
+                st.sparks = st.sparks.filter(function (p) {
+                    p.life += dt;
+                    if (p.life > p.max) return false;
+                    p.vx *= 0.985; p.vy = p.vy * 0.985 + 70 * s * dt;
+                    p.x += p.vx * dt; p.y += p.vy * dt;
+                    g.globalAlpha = Math.max(0, 1 - p.life / p.max);
+                    g.fillStyle = p.color; g.beginPath(); g.arc(p.x, p.y, 2.1 * s, 0, 6.283); g.fill();
+                    return true;
+                });
+            }
+        }
+    };
+
+    // ---------------------------------------------------------------- DOM effects (original drawings)
+    var SLEIGH_SVG =
+        '<svg viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        // reindeer, mirrored so it faces the direction of flight (left)
+        '<g transform="translate(76 0) scale(-1 1)">' +
+        '<path d="M52 22 l-4 -10 M52 22 l3 -11 M48 14 l-5 -2 M54 14 l5 -3" stroke="#6d4c2f" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+        '<ellipse cx="34" cy="38" rx="17" ry="8" fill="#8b5a2b"/>' +
+        '<path d="M46 34 q6 -6 8 -10" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+        '<circle cx="54" cy="24" r="6" fill="#8b5a2b"/><circle cx="60" cy="25" r="2.4" fill="#e53935"/><circle cx="53" cy="22" r="1" fill="#1b1b1b"/>' +
+        '<path d="M22 44 l-6 10 M28 45 l-2 11 M40 45 l3 11 M45 43 l7 9" stroke="#6d4c2f" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M18 36 q-6 -4 -4 -9" stroke="#f3e6d3" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+        '</g>' +
+        '<path d="M56 37 Q84 46 112 42" stroke="#c9a227" stroke-width="1.6" fill="none"/>' +
+        '<circle cx="138" cy="29" r="10" fill="#c62828"/><circle cx="138" cy="17" r="5.5" fill="#f6d2b8"/>' +
+        '<path d="M133 19 q5 9 10 0 z" fill="#ffffff"/><path d="M132.5 14 h11 l-4 -10 z" fill="#c62828"/>' +
+        '<circle cx="139.5" cy="4" r="2.2" fill="#ffffff"/><rect x="132" y="13" width="12" height="2.4" rx="1.2" fill="#ffffff"/>' +
+        '<rect x="150" y="20" width="12" height="12" fill="#2e7d32"/><rect x="155" y="20" width="2.4" height="12" fill="#f2d16b"/>' +
+        '<rect x="160" y="25" width="9" height="8" fill="#1565c0"/><rect x="163.6" y="25" width="2" height="8" fill="#ffffff"/>' +
+        '<path d="M112 32 h62 q8 0 8 -10 h6 q0 22 -16 24 h-52 q-8 0 -8 -14 z" fill="#b3262f"/>' +
+        '<path d="M118 38 h50" stroke="#f2d16b" stroke-width="1.6"/>' +
+        '<path d="M110 56 h66 q10 0 12 -10" stroke="#c9a227" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+        '<path d="M124 46 v10 M164 46 v10" stroke="#c9a227" stroke-width="2"/></svg>';
+
+    var SURFER_SVG =
+        '<svg viewBox="0 0 90 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<path d="M8 66 Q44 56 84 62 Q46 74 8 66 Z" fill="#f4a300" stroke="#ffffff" stroke-width="2"/>' +
+        '<path d="M14 65 Q44 59 78 62" stroke="#e05a00" stroke-width="2" fill="none"/>' +
+        '<path d="M38 62 L44 46 L54 62" stroke="#1d3557" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+        '<path d="M44 46 L48 28" stroke="#06aed5" stroke-width="9" stroke-linecap="round"/>' +
+        '<path d="M47 33 L30 26 M47 33 L64 24" stroke="#c68b59" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="49" cy="19" r="6" fill="#c68b59"/><path d="M43 17 q6 -8 12 -1" stroke="#3a2618" stroke-width="3" fill="none"/></svg>';
+
+    function waveSvg(color) {
+        var d = 'M0 18';
+        for (var i = 0; i < 8; i++) d += ' q25 -14 50 0 t50 0';
+        return '<svg viewBox="0 0 800 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<path d="' + d + ' V40 H0 Z" fill="' + color + '"/></svg>';
+    }
+
+    function pennant(color, tr, i) {
+        var mark = tr
+            ? '<circle cx="11" cy="11" r="5.2" fill="#fff"/><circle cx="12.6" cy="11" r="4.2" fill="' + color + '"/>' +
+              '<polygon points="17.6,9 18.2,10.6 19.9,10.6 18.5,11.6 19.1,13.2 17.6,12.2 16.2,13.2 16.7,11.6 15.4,10.6 17.1,10.6" fill="#fff"/>'
+            : '';
+        return '<svg class="cd-pennant" style="animation-delay:' + (-(i % 7) * 0.37).toFixed(2) + 's" viewBox="0 0 26 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<path d="M0 0 H26 L13 30 Z" fill="' + color + '"/>' + mark + '</svg>';
+    }
+
+    // ---------------------------------------------------------------- engine
+    var state = null;
+    var lastArgs = null;
+
+    function start(ids, colors, opts) {
+        stop();
+        opts = opts || {};
+        lastArgs = [ids, colors, opts];
+        var mode = opts.mode || 'full';
+        if (reducedMotion || mode === 'off' || !ids || !ids.length) return;
+
+        var inHeader = mode === 'header' && opts.header;
+        var host = inHeader ? opts.header : document.body;
+        var s = inHeader ? 0.6 : 1;
+        state = { raf: 0, timers: [], nodes: [], cleanups: [], host: host, header: !!inHeader };
+        if (inHeader) { host.classList.add('cd-fx-in-header'); state.cleanups.push(function () { host.classList.remove('cd-fx-in-header'); }); }
+
+        var canvasIds = ids.filter(function (id) { return systems[id]; });
+        if (canvasIds.length) startCanvas(canvasIds, colors, s);
+
+        if (ids.indexOf('santa') >= 0) {
+            state.timers.push(setTimeout(function () { flySleigh(opts); }, 2000));
+            state.timers.push(setInterval(function () { flySleigh(opts); }, 40000));
+        }
+        // waves look best in the header bar, so the surfer always rides there
+        if (ids.indexOf('surfer') >= 0 && opts.header) surf(colors, opts);
+        if (ids.indexOf('bunting-tr') >= 0) bunting(['#e30a17', '#c8102e'], true, opts);
+        else if (ids.indexOf('bunting') >= 0) bunting(colors && colors.length ? colors : ['#c8102e', '#ffffff', '#1d3a8a'], false, opts);
+    }
+
+    function size() {
+        return state.header
+            ? { W: state.host.clientWidth, H: state.host.clientHeight }
+            : { W: window.innerWidth, H: window.innerHeight };
+    }
+
+    function startCanvas(ids, colors, s) {
+        var canvas = document.createElement('canvas');
+        canvas.className = 'cd-effects-canvas' + (state.header ? ' cd-in-header' : '');
+        canvas.setAttribute('aria-hidden', 'true');
+        state.host.appendChild(canvas);
+        state.nodes.push(canvas);
+        var g = canvas.getContext('2d');
+
+        var resize = function () {
+            var d = size(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = d.W * dpr; canvas.height = d.H * dpr;
+            canvas.style.width = d.W + 'px'; canvas.style.height = d.H + 'px';
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize);
+        state.cleanups.push(function () { window.removeEventListener('resize', resize); });
+
+        var d0 = size();
+        var particles = [], customs = [];
+        var share = Math.min(1, 1 / ids.length + 0.25) * (state.header ? 0.3 : 1);
+        ids.forEach(function (id) {
+            var sys = systems[id];
+            if (sys.custom) { var st = { sys: sys }; sys.init(st); customs.push(st); return; }
+            var n = Math.max(4, Math.round(sys.count * share));
+            for (var i = 0; i < n; i++) { var p = sys.make(d0.W, d0.H, colors, true, s); p.sys = sys; particles.push(p); }
+        });
+
+        var last = 0;
+        var frame = function (t) {
+            if (!state) return;
+            var dt = last ? Math.min((t - last) / 1000, 0.05) : 0.016;
+            last = t;
+            var d = size(), W = d.W, H = d.H;
+            g.clearRect(0, 0, W, H);
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i];
+                p.sys.step(p, dt, t);
+                var out = p.sys.rising ? (p.sys.outsideTop ? p.sys.outsideTop(p) : p.y < -30) : p.y > H + 30;
+                if (out || p.x < -60 || p.x > W + 60) {
+                    var fresh = p.sys.make(W, H, colors, false, s);
+                    fresh.sys = p.sys; particles[i] = p = fresh; p.sys.step(p, 0, t);
+                }
+                p.sys.draw(g, p);
+            }
+            customs.forEach(function (st) { st.sys.frame(g, st, dt, W, H, colors, s, state.header); });
+            g.globalAlpha = 1;
+            state.raf = requestAnimationFrame(frame);
+        };
+        state.raf = requestAnimationFrame(frame);
+    }
+
+    function flySleigh(opts) {
+        if (!state || document.hidden) return;
+        var el = document.createElement('div');
+        el.className = 'cd-santa' + (state.header ? ' cd-in-header' : '');
+        el.title = 'Ho ho ho!';
+        el.innerHTML = SLEIGH_SVG;
+        el.addEventListener('click', function () {
+            if (el.querySelector('.cd-bubble')) return;
+            var b = document.createElement('span');
+            b.className = 'cd-bubble'; b.textContent = 'Ho ho ho!';
+            el.appendChild(b);
+        });
+        el.addEventListener('animationend', function (e) { if (e.target === el) el.remove(); });
+        state.host.appendChild(el);
+    }
+
+    function surf(colors, opts) {
+        var wrap = document.createElement('div');
+        wrap.className = 'cd-surf cd-in-header';
+        wrap.setAttribute('aria-hidden', 'true');
+        wrap.innerHTML =
+            '<div class="cd-wave cd-wave-back">' + waveSvg('rgba(6,174,213,.45)') + waveSvg('rgba(6,174,213,.45)') + '</div>' +
+            '<div class="cd-surfer">' + SURFER_SVG + '</div>' +
+            '<div class="cd-wave cd-wave-front">' + waveSvg('#0a7ea4') + waveSvg('#0a7ea4') + '</div>';
+        opts.header.appendChild(wrap);
+        state.nodes.push(wrap);
+    }
+
+    function bunting(colors, tr, opts) {
+        var el = document.createElement('div');
+        el.className = 'cd-bunting' + (state.header ? ' cd-in-header' : '');
+        el.setAttribute('aria-hidden', 'true');
+        var build = function () {
+            var width = state.header ? state.host.clientWidth : window.innerWidth;
+            var step = state.header ? 22 : 34;
+            var n = Math.ceil(width / step) + 1, html = '';
+            for (var i = 0; i < n; i++) html += pennant(colors[i % colors.length], tr, i);
+            el.innerHTML = html;
+        };
+        build();
+        var place = function () {
+            if (!state.header && opts.header) el.style.top = opts.header.getBoundingClientRect().bottom + 'px';
+        };
+        place();
+        window.addEventListener('resize', build);
+        window.addEventListener('resize', place);
+        state.cleanups.push(function () { window.removeEventListener('resize', build); window.removeEventListener('resize', place); });
+        (state.header ? state.host : document.body).appendChild(el);
+        state.nodes.push(el);
+    }
+
+    function stop() {
+        if (!state) return;
+        cancelAnimationFrame(state.raf);
+        state.timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
+        state.cleanups.forEach(function (f) { f(); });
+        state.nodes.forEach(function (n) { n.remove(); });
+        document.querySelectorAll('.cd-santa').forEach(function (n) { n.remove(); });
+        state = null;
+    }
+
+    // pause in background tabs
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { var keep = lastArgs; stop(); lastArgs = keep; }
+        else if (lastArgs && !state) start(lastArgs[0], lastArgs[1], lastArgs[2]);
+    });
+
+    window.Calendoc = window.Calendoc || {};
+    window.Calendoc.effects = {
+        reducedMotion: reducedMotion,
+        supported: function (id) {
+            return !!systems[id] || ['santa', 'surfer', 'bunting', 'bunting-tr'].indexOf(id) >= 0;
+        },
+        start: start,
+        stop: function () { lastArgs = null; stop(); }
+    };
+})();
+</script>
+<script>/* Calendoc page: loads the config, applies the theme, starts Swagger UI and wires up search and links. */
+(function () {
+    'use strict';
+
+    var base = document.body.getAttribute('data-base') || '';
+    var effects = (window.Calendoc && window.Calendoc.effects) || { start: function () {}, stop: function () {}, supported: function () { return false; } };
+    var ui = null;
+    var config = null;
+
+    // ---------- small helpers ----------
+    function makeStore(kind) {
+        return {
+            get: function (k) { try { return window[kind].getItem('calendoc.' + k); } catch (e) { return null; } },
+            set: function (k, v) {
+                try {
+                    if (v == null) window[kind].removeItem('calendoc.' + k);
+                    else window[kind].setItem('calendoc.' + k, v);
+                } catch (e) { /* storage unavailable */ }
+            }
+        };
+    }
+    // A picked theme lasts for the browser session, so the date-based default comes back next time.
+    var session = makeStore('sessionStorage');
+    // The animation mode is a personal preference and is remembered.
+    var store = makeStore('localStorage');
+    var emblems = (window.Calendoc && window.Calendoc.emblems) || { forTheme: function () { return ''; } };
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+    }
+    function isMac() { return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent); }
+
+    function loadConfig(themeId) {
+        var q = themeId && themeId !== 'auto' ? '?theme=' + encodeURIComponent(themeId) : '';
+        return fetch(base + '/config.json' + q, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+            .then(function (r) {
+                if (!r.ok) throw new Error('Calendoc config failed: ' + r.status);
+                return r.json();
+            });
+    }
+
+    // ---------- theme ----------
+    function applyTheme(cfg) {
+        var p = cfg.theme.palette || {};
+        var root = document.documentElement.style;
+        var map = { primary: '--cd-primary', accent: '--cd-accent', background: '--cd-bg', surface: '--cd-surface', text: '--cd-text', header: '--cd-header' };
+        Object.keys(map).forEach(function (k) { if (p[k]) root.setProperty(map[k], p[k]); });
+        document.body.setAttribute('data-theme', cfg.theme.id);
+        if (cfg.theme.season) document.body.setAttribute('data-season', cfg.theme.season);
+
+        // theme logo in the header and on the hero card
+        $('cd-emblem').innerHTML = emblems.forTheme(cfg.theme, cfg.today);
+        paintHeroTheme();
+
+        var picker = $('cd-theme-select');
+        if (picker.options.length) {
+            picker.value = cfg.pinned ? cfg.theme.id : 'auto';
+            picker.options[0].textContent = autoLabel(cfg);
+        }
+
+        restartEffects();
+    }
+
+    function paintHeroTheme() {
+        if (!config) return;
+        var holder = $('cd-hero-emblem');
+        if (holder) holder.innerHTML = emblems.forTheme(config.theme, config.today);
+    }
+
+    var fontLink = null;
+    function applyFont(cfg) {
+        var f = cfg.font || {};
+        var root = document.documentElement.style;
+        if (f.family) root.setProperty('--cd-font', f.family); else root.removeProperty('--cd-font');
+        if (f.monoFamily) root.setProperty('--cd-mono', f.monoFamily); else root.removeProperty('--cd-mono');
+        if (f.cssUrl && /^https:\/\//i.test(f.cssUrl)) {
+            if (!fontLink) { fontLink = document.createElement('link'); fontLink.rel = 'stylesheet'; document.head.appendChild(fontLink); }
+            if (fontLink.getAttribute('href') !== f.cssUrl) fontLink.href = f.cssUrl;
+        }
+        document.body.classList.toggle('cd-hide-servers', !cfg.serversBar);
+    }
+
+    function themeEffects() {
+        return (config && config.theme.effects || []).filter(function (id) { return effects.supported(id); });
+    }
+
+    var MODES = ['full', 'header', 'off'];
+
+    /** Visitor's choice when the switcher is allowed, otherwise the configured default. */
+    function animationMode() {
+        var fallback = MODES.indexOf(config.animation) >= 0 ? config.animation : 'full';
+        if (!config.animationSwitcher) return fallback;
+        var mine = store.get('animation');
+        return MODES.indexOf(mine) >= 0 ? mine : fallback;
+    }
+
+    function restartEffects() {
+        var ids = themeEffects();
+        var mode = animationMode();
+        var group = $('cd-anim');
+        group.hidden = !config.animationSwitcher || effects.reducedMotion || ids.length === 0;
+        Array.prototype.forEach.call(group.querySelectorAll('button'), function (b) {
+            b.setAttribute('aria-checked', String(b.getAttribute('data-mode') === mode));
+        });
+        effects.start(ids, (config.theme.palette || {}).effectColors || [],
+            { mode: mode, header: document.querySelector('.cd-header') });
+    }
+
+    function wireAnimationSwitcher() {
+        Array.prototype.forEach.call($('cd-anim').querySelectorAll('button'), function (b) {
+            b.addEventListener('click', function () {
+                store.set('animation', b.getAttribute('data-mode'));
+                restartEffects();
+            });
+        });
+    }
+
+    /** The active theme's name lives here and nowhere else: the logo already shows it. */
+    function autoLabel(cfg) {
+        return cfg.pinned ? 'Auto (by date)' : 'Auto · ' + cfg.theme.name;
+    }
+
+    function buildThemePicker(cfg) {
+        var picker = $('cd-theme-picker');
+        if (!cfg.themeSwitcher) { picker.hidden = true; return; }
+        var select = $('cd-theme-select');
+        select.textContent = '';
+        select.appendChild(new Option(autoLabel(cfg), 'auto'));
+        var groups = { season: el('optgroup'), holiday: el('optgroup') };
+        groups.season.label = 'Seasons';
+        groups.holiday.label = 'Special days';
+        cfg.themes.forEach(function (t) {
+            var label = t.country ? t.name + ' (' + t.country + ')' : t.name;
+            (groups[t.kind] || groups.holiday).appendChild(new Option(label, t.id));
+        });
+        select.appendChild(groups.season);
+        if (groups.holiday.children.length) select.appendChild(groups.holiday);
+        select.value = cfg.pinned ? cfg.theme.id : 'auto';
+        picker.hidden = false;
+
+        select.onchange = function () {
+            var v = select.value;
+            session.set('theme', v === 'auto' ? null : v);
+            refresh(v);
+        };
+    }
+
+    // ---------- links ----------
+    var ICONS = {
+        chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+        mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+        code: '<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        book: '<svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+        link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    };
+    var ICON_FOR = { teams: 'chat', slack: 'chat', chat: 'chat', email: 'mail', mail: 'mail', github: 'code', gitlab: 'code', repo: 'code', docs: 'book', wiki: 'book' };
+
+    function buildLinks(cfg) {
+        var box = $('cd-links');
+        box.textContent = '';
+        (cfg.links || []).forEach(function (l) {
+            var a = el('a', 'cd-link');
+            a.href = l.url; // already restricted to http(s)/mailto on the server
+            if (!/^mailto:/i.test(l.url)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            a.title = l.label;
+            a.innerHTML = ICONS[ICON_FOR[l.type] || 'link'];
+            a.firstChild.setAttribute('aria-hidden', 'true');
+            a.appendChild(el('span', null, l.label));
+            box.appendChild(a);
+        });
+    }
+
+    // ---------- Swagger UI ----------
+    function startSwagger(cfg) {
+        return fetch(cfg.swaggerConfigUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (sc) {
+                var opts = Object.assign({}, sc);
+                delete opts.configUrl;
+                if (!opts.spec && !opts.url && !(opts.urls && opts.urls.length)) {
+                    opts.url = cfg.swaggerConfigUrl.replace(/\/swagger-config$/, '');
+                }
+                // groups start collapsed unless springdoc's own doc-expansion says otherwise
+                if (!opts.docExpansion) opts.docExpansion = cfg.docExpansion || 'none';
+                var multi = opts.urls && opts.urls.length > 1;
+                Object.assign(opts, {
+                    dom_id: '#swagger-ui',
+                    deepLinking: true,
+                    presets: [window.SwaggerUIBundle.presets.apis, window.SwaggerUIStandalonePreset],
+                    plugins: [window.SwaggerUIBundle.plugins.DownloadUrl],
+                    layout: multi ? 'StandaloneLayout' : 'BaseLayout'
+                });
+                opts.onComplete = function () { buildHero(); watchSpec(); };
+                ui = window.SwaggerUIBundle(opts);
+                window.ui = ui;
+            });
+    }
+
+    // ---------- hero, launcher, authorize ----------
+    var hero = (window.Calendoc && window.Calendoc.hero) || null;
+    var lastSpec = null;
+
+    function currentSpec() {
+        try { return ui.specSelectors.specJson().toJS(); } catch (e) { return null; }
+    }
+
+    function buildHero() {
+        var spec = currentSpec();
+        if (!spec || !hero) return;
+        lastSpec = ui.specSelectors.specJson();
+        var md = hero.render(spec, {
+            title: config && config.title,
+            search: config && config.search,
+            openSearch: function (q) { openSearch(q); },
+            openTag: openTag
+        });
+        paintHeroTheme();
+        var auth = $('cd-auth');
+        if (auth) auth.hidden = !md.secured;
+        tagInfo = {};
+        md.tags.forEach(function (t) { tagInfo[t.name] = t; });
+        decorateTags();
+        watchTags();
+    }
+
+    // ---------- tag sections as cards ----------
+    var tagInfo = {};
+    var METHOD_COLORS = { get: '#61affe', post: '#49cc90', put: '#fca130', patch: '#50e3c2', 'delete': '#f93e3e', head: '#9012fe', options: '#0d5aa7', trace: '#9012fe' };
+
+    function mixGradient(t) {
+        var total = 0, stops = [], at = 0;
+        Object.keys(METHOD_COLORS).forEach(function (m) { total += t.methods[m] || 0; });
+        if (!total) return 'none';
+        Object.keys(METHOD_COLORS).forEach(function (m) {
+            var n = t.methods[m] || 0;
+            if (!n) return;
+            var end = at + n / total * 100;
+            stops.push(METHOD_COLORS[m] + ' ' + at.toFixed(2) + '% ' + end.toFixed(2) + '%');
+            at = end;
+        });
+        return 'linear-gradient(90deg,' + stops.join(',') + ')';
+    }
+
+    /** Adds the initial, the per-method counts and the method strip to each tag section. Idempotent. */
+    function decorateTags() {
+        document.querySelectorAll('#swagger-ui .opblock-tag').forEach(function (h) {
+            var name = h.getAttribute('data-tag') || (h.id || '').replace(/^operations-tag-/, '');
+            var t = tagInfo[name] || tagInfo[name.replace(/_/g, ' ')];
+            if (!t) return;
+            h.setAttribute('data-cd-initial', name.charAt(0).toUpperCase());
+            if (!h.querySelector(':scope > .cd-tag-mix')) {
+                var mix = document.createElement('span');
+                mix.className = 'cd-tag-mix';
+                mix.setAttribute('aria-label', t.count + (t.count === 1 ? ' endpoint' : ' endpoints'));
+                Object.keys(METHOD_COLORS).forEach(function (m) {
+                    if (!t.methods[m]) return;
+                    var chip = el('span', 'cd-mdot cd-m-' + m, m.toUpperCase() + ' ' + t.methods[m]);
+                    chip.setAttribute('aria-hidden', 'true');
+                    mix.appendChild(chip);
+                });
+                var btn = h.querySelector(':scope > button');
+                h.insertBefore(mix, btn || null);
+            }
+            var section = h.closest('.opblock-tag-section');
+            if (section && !section.style.getPropertyValue('--cd-mix')) section.style.setProperty('--cd-mix', mixGradient(t));
+        });
+    }
+
+    var tagObserver = null;
+    function watchTags() {
+        if (tagObserver || !window.MutationObserver) return;
+        var pending = false;
+        tagObserver = new MutationObserver(function () {
+            if (pending) return;
+            pending = true;
+            requestAnimationFrame(function () { pending = false; decorateTags(); });
+        });
+        tagObserver.observe($('swagger-ui'), { childList: true, subtree: true });
+    }
+
+    /** Rebuilds the hero when another API group is picked. */
+    function watchSpec() {
+        if (!ui.getStore) return;
+        ui.getStore().subscribe(function () {
+            var s2 = ui.specSelectors.specJson();
+            if (s2 !== lastSpec && s2 && s2.size) setTimeout(buildHero, 0);
+        });
+    }
+
+    function tagHeader(name) {
+        var all = document.querySelectorAll('.swagger-ui .opblock-tag');
+        for (var i = 0; i < all.length; i++) {
+            var t = all[i].getAttribute('data-tag') || (all[i].id || '').replace(/^operations-tag-/, '');
+            if (t === name || t === name.replace(/\s/g, '_')) return all[i];
+        }
+        return null;
+    }
+
+    function openTag(name) {
+        try { ui.layoutActions.show(['operations-tag', name], true); } catch (e) { /* older swagger-ui */ }
+        waitFor(function () { return tagHeader(name); }, 1500).then(function (h) {
+            if (!h) return;
+            if (h.getAttribute('data-is-open') === 'false') h.click();
+            h.scrollIntoView({ behavior: effects.reducedMotion ? 'auto' : 'smooth', block: 'start' });
+            h.classList.remove('cd-flash'); void h.offsetWidth; h.classList.add('cd-flash');
+        });
+    }
+
+    function wireAuthorize() {
+        var b = $('cd-auth');
+        if (!b) return;
+        b.addEventListener('click', function () {
+            var real = document.querySelector('.swagger-ui .auth-wrapper .btn.authorize');
+            if (real) real.click();
+        });
+        // mirror the lock state of Swagger UI's own button
+        setInterval(function () {
+            var real = document.querySelector('.swagger-ui .auth-wrapper .btn.authorize');
+            if (real) b.classList.toggle('cd-locked', real.classList.contains('locked'));
+        }, 1000);
+    }
+
+    // ---------- endpoint search ----------
+    var METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'];
+    var index = [];
+    var results = [];
+    var selected = 0;
+
+    function buildIndex() {
+        index = [];
+        if (!ui) return;
+        var spec;
+        try { spec = ui.specSelectors.specJson().toJS(); } catch (e) { return; }
+        var paths = spec.paths || {};
+        Object.keys(paths).forEach(function (path) {
+            var item = paths[path] || {};
+            METHODS.forEach(function (m) {
+                var op = item[m];
+                if (!op) return;
+                var tag = (op.tags && op.tags[0]) || 'default';
+                var entry = {
+                    method: m, path: path, tag: tag,
+                    summary: op.summary || op.description || '',
+                    operationId: op.operationId || '',
+                    deprecated: !!op.deprecated
+                };
+                entry.hay = (m + ' ' + path + ' ' + entry.summary + ' ' + entry.operationId + ' ' + (op.tags || []).join(' ')).toLowerCase();
+                index.push(entry);
+            });
+        });
+    }
+
+    function search(query) {
+        var tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+        if (!tokens.length) return index.slice(0, 50);
+        var scored = [];
+        index.forEach(function (e) {
+            var score = 0;
+            for (var i = 0; i < tokens.length; i++) {
+                var t = tokens[i];
+                if (e.hay.indexOf(t) < 0) return;
+                if (e.method === t) score += 5;
+                else if (e.path.toLowerCase().indexOf(t) >= 0) score += 3;
+                else if (e.summary.toLowerCase().indexOf(t) >= 0) score += 2;
+                else score += 1;
+            }
+            if (e.deprecated) score -= 1;
+            scored.push({ e: e, s: score });
+        });
+        scored.sort(function (a, b) { return b.s - a.s || a.e.path.localeCompare(b.e.path); });
+        return scored.slice(0, 50).map(function (x) { return x.e; });
+    }
+
+    function highlight(text, tokens) {
+        var frag = document.createDocumentFragment();
+        if (!tokens.length) { frag.appendChild(document.createTextNode(text)); return frag; }
+        var escaped = tokens.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+        var re = new RegExp('(' + escaped.join('|') + ')', 'ig');
+        text.split(re).forEach(function (part, i) {
+            frag.appendChild(i % 2 ? el('mark', null, part) : document.createTextNode(part));
+        });
+        return frag;
+    }
+
+    function render(query) {
+        var list = $('cd-search-results');
+        var tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+        results = search(query);
+        selected = 0;
+        list.textContent = '';
+        if (!results.length) {
+            list.appendChild(el('li', 'cd-empty', index.length ? 'No endpoint matches "' + query + '"' : 'The API description is still loading...'));
+            return;
+        }
+        results.forEach(function (r, i) {
+            var li = el('li');
+            li.id = 'cd-r-' + i;
+            li.setAttribute('role', 'option');
+            li.setAttribute('aria-selected', String(i === 0));
+            li.appendChild(el('span', 'cd-method cd-m-' + r.method, r.method.toUpperCase()));
+            var p = el('span', 'cd-path' + (r.deprecated ? ' cd-deprecated' : ''));
+            p.appendChild(highlight(r.path, tokens));
+            li.appendChild(p);
+            var s = el('span', 'cd-summary');
+            s.appendChild(highlight((r.summary ? r.summary + ' · ' : '') + r.tag, tokens));
+            li.appendChild(s);
+            li.addEventListener('mousemove', function () { select(i); });
+            li.addEventListener('click', function () { open(r); });
+            list.appendChild(li);
+        });
+        $('cd-search-input').setAttribute('aria-activedescendant', 'cd-r-0');
+    }
+
+    function select(i) {
+        if (!results.length) return;
+        selected = (i + results.length) % results.length;
+        var items = $('cd-search-results').children;
+        for (var k = 0; k < items.length; k++) items[k].setAttribute('aria-selected', String(k === selected));
+        var cur = items[selected];
+        if (cur) {
+            cur.scrollIntoView({ block: 'nearest' });
+            $('cd-search-input').setAttribute('aria-activedescendant', cur.id);
+        }
+    }
+
+    function findOperation(entry) {
+        var blocks = document.querySelectorAll('.opblock.opblock-' + entry.method);
+        for (var i = 0; i < blocks.length; i++) {
+            var pathEl = blocks[i].querySelector('.opblock-summary-path');
+            if (!pathEl) continue;
+            var p = pathEl.getAttribute('data-path') || pathEl.textContent.replace(/​/g, '').trim();
+            if (p === entry.path) return blocks[i];
+        }
+        return null;
+    }
+
+    function waitFor(fn, timeout) {
+        return new Promise(function (resolve) {
+            var start = Date.now();
+            (function poll() {
+                var v = fn();
+                if (v || Date.now() - start > timeout) resolve(v);
+                else setTimeout(poll, 50);
+            })();
+        });
+    }
+
+    function open(entry) {
+        closeSearch();
+        try { ui.layoutActions.show(['operations-tag', entry.tag], true); } catch (e) { /* older swagger-ui */ }
+        waitFor(function () { return findOperation(entry); }, 1500).then(function (block) {
+            if (!block) return;
+            block.scrollIntoView({ behavior: effects.reducedMotion ? 'auto' : 'smooth', block: 'start' });
+            if (!block.classList.contains('is-open')) {
+                var btn = block.querySelector('.opblock-summary-control') || block.querySelector('.opblock-summary');
+                if (btn) btn.click();
+            }
+            block.classList.remove('cd-flash');
+            void block.offsetWidth; // restart the animation
+            block.classList.add('cd-flash');
+        });
+    }
+
+    var lastFocus = null;
+    function openSearch(prefill) {
+        if (!config || !config.search) return;
+        buildIndex();
+        lastFocus = document.activeElement;
+        $('cd-search').hidden = false;
+        var input = $('cd-search-input');
+        input.value = typeof prefill === 'string' ? prefill : '';
+        render(input.value);
+        input.focus();
+    }
+    function closeSearch() {
+        $('cd-search').hidden = true;
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    function wireSearch() {
+        var input = $('cd-search-input');
+        $('cd-shortcut').textContent = isMac() ? '⌘ K' : 'Ctrl K';
+        $('cd-search-open').addEventListener('click', function () { openSearch(''); });
+        $('cd-search').addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closeSearch(); });
+        input.addEventListener('input', function () { render(input.value); });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); select(selected + 1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); select(selected - 1); }
+            else if (e.key === 'Enter') { e.preventDefault(); if (results[selected]) open(results[selected]); }
+            else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+        });
+        document.addEventListener('keydown', function (e) {
+            var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+            if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                if ($('cd-search').hidden) openSearch(''); else closeSearch();
+            } else if (e.key === '/' && !typing && $('cd-search').hidden) {
+                e.preventDefault();
+                openSearch('');
+            }
+        });
+    }
+
+    /** Reloads the config (optionally with a theme id) and re-applies it. Used by the picker and the demo. */
+    function refresh(themeId) {
+        var keep = $('cd-theme-select').value;
+        return loadConfig(themeId === undefined ? keep : themeId)
+            .then(function (c) { config = c; applyFont(c); buildThemePicker(c); buildLinks(c); applyTheme(c); })
+            .catch(console.error);
+    }
+    window.Calendoc = window.Calendoc || {};
+    window.Calendoc.refresh = refresh;
+
+    // ---------- boot ----------
+    function boot() {
+        var params = new URLSearchParams(window.location.search);
+        var requested = params.get('theme') || session.get('theme');
+        wireAnimationSwitcher();
+        wireAuthorize();
+        // let sticky bits sit right under the header, whatever its height
+        var header = document.querySelector('.cd-header');
+        var setH = function () { document.documentElement.style.setProperty('--cd-header-h', header.offsetHeight + 'px'); };
+        setH();
+        if (window.ResizeObserver) new ResizeObserver(setH).observe(header); else window.addEventListener('resize', setH);
+
+        loadConfig(requested)
+            .then(function (cfg) {
+                config = cfg;
+                applyFont(cfg);
+                applyTheme(cfg);
+                buildThemePicker(cfg);
+                buildLinks(cfg);
+                if (cfg.search) {
+                    $('cd-search-open').hidden = false;
+                    wireSearch();
+                }
+                return startSwagger(cfg);
+            })
+            .catch(function (err) {
+                console.error(err);
+                var main = $('swagger-ui');
+                main.textContent = '';
+                main.appendChild(el('p', null, 'Calendoc could not load its configuration. Check the browser console.'));
+            });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
+</script>
+<script>/* Demo control panel: time travel, hemisphere, countries, default theme and animation mode. */
+(function () {
+    'use strict';
+    var demo = window.CalendocDemo;
+    var st = demo.state;
+
+    var JUMPS = [
+        ['Today', null],
+        ['Christmas', '12-20'], ['New Year', '12-31'], ["Valentine's", '02-14'], ["Women's Day", '03-08'],
+        ['23 Nisan', '04-23'], ['19 Mayıs', '05-19'], ['30 Ağustos', '08-30'], ['29 Ekim', '10-29'], ['10 Kasım', '11-10'],
+        ['4th of July', '07-04'], ['Halloween', '10-31'], ['Thanksgiving', 'thanksgiving'],
+        ['Winter', '01-20'], ['Spring', '04-15'], ['Summer', '07-20'], ['Autumn', '10-05']
+    ];
+
+    function year() { return parseInt(st.date.slice(0, 4), 10); }
+    function thanksgiving(y) {
+        var d = new Date(Date.UTC(y, 10, 1));
+        d.setUTCDate(1 + ((4 - d.getUTCDay() + 7) % 7) + 21);
+        return d.toISOString().slice(0, 10);
+    }
+
+    var panel = document.createElement('aside');
+    panel.className = 'cdd-panel';
+    panel.innerHTML =
+        '<header><strong>Calendoc demo</strong><button type="button" class="cdd-collapse" aria-expanded="true" title="Hide panel">–</button></header>' +
+        '<div class="cdd-body">' +
+        '<label class="cdd-row"><span>Pretend today is</span><input type="date" id="cdd-date"></label>' +
+        '<div class="cdd-chips" id="cdd-chips"></div>' +
+        '<div class="cdd-row"><span>Theme</span><select id="cdd-theme"></select></div>' +
+        '<div class="cdd-row"><span>Animations</span><div class="cdd-seg" id="cdd-anim">' +
+        '<button data-v="full">Full page</button><button data-v="header">Header only</button><button data-v="off">Off</button></div></div>' +
+        '<div class="cdd-row"><span>Font</span><select id="cdd-font">' +
+        '<option value="system">System UI (default, no download)</option><option value="inter">Inter</option>' +
+        '<option value="jakarta">Plus Jakarta Sans</option><option value="plex">IBM Plex Sans</option><option value="nunito">Nunito</option></select></div>' +
+        '<div class="cdd-row"><span>Hemisphere</span><div class="cdd-seg" id="cdd-hemi"><button data-v="north">North</button><button data-v="south">South</button></div></div>' +
+        '<div class="cdd-row"><span>National days</span><div class="cdd-seg cdd-multi" id="cdd-countries"><button data-v="TR">TR</button><button data-v="US">US</button></div></div>' +
+        '<details><summary>application.yml</summary><pre id="cdd-yaml"></pre><button type="button" id="cdd-copy">Copy</button></details>' +
+        '</div>';
+    document.body.appendChild(panel);
+
+    var $ = function (id) { return document.getElementById(id); };
+
+    JUMPS.forEach(function (j) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = j[0];
+        b.addEventListener('click', function () {
+            var now = new Date();
+            if (!j[1]) st.date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+            else if (j[1] === 'thanksgiving') st.date = thanksgiving(year());
+            else st.date = year() + '-' + j[1];
+            st.theme = 'auto';
+            apply();
+        });
+        $('cdd-chips').appendChild(b);
+    });
+
+    function fillThemes() {
+        var sel = $('cdd-theme');
+        sel.textContent = '';
+        sel.appendChild(new Option('Auto: by date (default)', 'auto'));
+        demo.themes.forEach(function (t) {
+            if (t.country && st.countries.indexOf(t.country) < 0) return;
+            sel.appendChild(new Option('Pinned: ' + t.name + (t.country ? ' (' + t.country + ')' : ''), t.id));
+        });
+        sel.value = st.theme;
+    }
+
+    function seg(id, get, set, multi) {
+        var box = $(id);
+        box.querySelectorAll('button').forEach(function (b) {
+            b.type = 'button';
+            b.addEventListener('click', function () { set(b.getAttribute('data-v')); apply(); });
+        });
+        return function () {
+            box.querySelectorAll('button').forEach(function (b) {
+                var v = b.getAttribute('data-v');
+                b.setAttribute('aria-pressed', String(multi ? get().indexOf(v) >= 0 : get() === v));
+            });
+        };
+    }
+    function effectiveAnimation() {
+        try { return localStorage.getItem('calendoc.animation') || st.animation; } catch (e) { return st.animation; }
+    }
+    var syncAnim = seg('cdd-anim', effectiveAnimation, function (v) {
+        st.animation = v;
+        try { localStorage.removeItem('calendoc.animation'); } catch (e) { /* ignore */ }
+    });
+    var syncHemi = seg('cdd-hemi', function () { return st.hemisphere; }, function (v) { st.hemisphere = v; });
+    var syncCountries = seg('cdd-countries', function () { return st.countries; }, function (v) {
+        var i = st.countries.indexOf(v);
+        if (i >= 0) st.countries.splice(i, 1); else st.countries.push(v);
+        if (st.theme !== 'auto' && demo.themes.some(function (t) { return t.id === st.theme && t.country && st.countries.indexOf(t.country) < 0; })) st.theme = 'auto';
+    }, true);
+
+    $('cdd-date').addEventListener('change', function (e) { if (e.target.value) { st.date = e.target.value; apply(); } });
+    $('cdd-theme').addEventListener('change', function (e) { st.theme = e.target.value; apply(); });
+    $('cdd-font').addEventListener('change', function (e) { st.font = e.target.value; apply(); });
+    panel.querySelector('.cdd-collapse').addEventListener('click', function (e) {
+        var open = panel.classList.toggle('cdd-closed');
+        e.target.textContent = open ? '+' : '–';
+        e.target.setAttribute('aria-expanded', String(!open));
+    });
+    $('cdd-copy').addEventListener('click', function () {
+        var text = $('cdd-yaml').textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $('cdd-copy').textContent = 'Copied'; });
+    });
+
+    function yaml() {
+        return 'calendoc:\n' +
+            '  theme: ' + st.theme + (st.theme === 'auto' ? '          # picks the theme from the date' : '') + '\n' +
+            '  animation: ' + st.animation + '       # full | header | off\n' +
+            '  animation-switcher: true  # visitors can change it\n' +
+            '  hemisphere: ' + st.hemisphere + '\n' +
+            '  countries: [' + st.countries.join(', ') + ']\n' +
+            (st.font !== 'system' ? '  font:\n    family: \'' + demo.fonts[st.font].family + '\'\n    mono-family: \'' + demo.fonts[st.font].monoFamily + '\'\n    css-url: ' + demo.fonts[st.font].cssUrl + '\n' : '') +
+            '  # date: ' + st.date + '   # only for demos\n' +
+            '  links:\n' +
+            '    - { type: teams, label: Teams channel, url: https://teams.microsoft.com/... }\n' +
+            '    - { type: email, label: Mail the team, url: payments-team@example.com }\n';
+    }
+
+    function apply() {
+        $('cdd-date').value = st.date;
+        fillThemes();
+        syncAnim(); syncHemi(); syncCountries();
+        $('cdd-yaml').textContent = yaml();
+        try { sessionStorage.removeItem('calendoc.theme'); } catch (e) { /* ignore */ }
+        if (window.Calendoc && window.Calendoc.refresh) window.Calendoc.refresh(st.theme);
+    }
+
+    // keep the panel in step when a visitor uses the header switcher
+    document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('#cd-anim')) setTimeout(syncAnim, 0);
+    });
+
+    // first render: the page boots on its own; just sync the panel
+    $('cdd-date').value = st.date;
+    fillThemes(); syncAnim(); syncHemi(); syncCountries();
+    $('cdd-yaml').textContent = yaml();
+})();
+</script>
+</body>
+</html>

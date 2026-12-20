@@ -1,0 +1,29 @@
+.cdd-panel {
+    position: fixed; left: 16px; bottom: 16px; z-index: 40; width: 310px; max-height: calc(100vh - 110px); overflow-x: hidden; overflow-y: auto;
+    background: rgba(255, 255, 255, .97); color: #1f2328; border-radius: 14px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .28); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    border: 1px solid rgba(0, 0, 0, .06);
+}
+.cdd-panel > header {
+    display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
+    background: var(--cd-header); color: #fff; border-radius: 14px 14px 0 0; position: sticky; top: 0;
+}
+.cdd-collapse { border: 0; background: rgba(255,255,255,.2); color: #fff; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-size: 16px; line-height: 1; }
+.cdd-panel.cdd-closed .cdd-body { display: none; }
+.cdd-panel.cdd-closed { width: auto; }
+.cdd-panel.cdd-closed > header { border-radius: 14px; gap: 12px; }
+.cdd-panel, .cdd-panel * { box-sizing: border-box; }
+.cdd-body { padding: 12px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cdd-row { display: grid; gap: 4px; }
+.cdd-row > span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; font-weight: 600; }
+.cdd-row input, .cdd-row select { width: 100%; min-width: 0; font: inherit; padding: 6px 8px; border: 1px solid #d0d4d9; border-radius: 8px; background: #fff; }
+.cdd-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.cdd-chips button, .cdd-seg button, #cdd-copy {
+    font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid #d0d4d9; background: #fff; cursor: pointer;
+}
+.cdd-chips button:hover, .cdd-seg button:hover { border-color: var(--cd-primary); color: var(--cd-primary); }
+.cdd-seg { display: flex; flex-wrap: wrap; gap: 5px; }
+.cdd-seg button[aria-pressed="true"] { background: var(--cd-primary); border-color: var(--cd-primary); color: #fff; }
+.cdd-panel details summary { cursor: pointer; font-weight: 600; color: var(--cd-primary); }
+.cdd-panel pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 11.5px; overflow: auto; margin: 8px 0; }
+@media (max-width: 720px) { .cdd-panel { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 50vh; } }

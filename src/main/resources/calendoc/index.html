@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}}</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{base}}/swagger-ui/swagger-ui.css">
+    <link rel="stylesheet" href="{{base}}/assets/calendoc.css">
+</head>
+<body data-base="{{base}}">
+<header class="cd-header">
+    <div class="cd-brand">
+        <span class="cd-logo" id="cd-emblem" aria-hidden="true"></span>
+        <h1 class="cd-title">{{title}}</h1>
+    </div>
+    <nav class="cd-actions" aria-label="Documentation tools">
+        <div class="cd-links" id="cd-links"></div>
+        <button type="button" class="cd-search-btn" id="cd-search-open" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Search endpoints</span>
+            <kbd id="cd-shortcut">Ctrl K</kbd>
+        </button>
+        <button type="button" class="cd-link cd-auth" id="cd-auth" hidden title="Authorize">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path class="cd-shackle" d="M8 10V7a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Authorize</span>
+        </button>
+        <label class="cd-theme-picker" id="cd-theme-picker" hidden>
+            <span class="cd-visually-hidden">Theme</span>
+            <select id="cd-theme-select"></select>
+        </label>
+        <div class="cd-anim" id="cd-anim" role="radiogroup" aria-label="Animations" hidden>
+            <button type="button" role="radio" data-mode="full" title="Animations on the whole page">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9l1 1M15 8l1 1M11 13l1 1M7 15l1 1M16 14l1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>Full</span>
+            </button>
+            <button type="button" role="radio" data-mode="header" title="Animations only in the header">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="4" width="18" height="5" rx="2" fill="currentColor"/></svg>
+                <span>Header</span>
+            </button>
+            <button type="button" role="radio" data-mode="off" title="No animations">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                <span>Off</span>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<nav class="cd-tagbar" id="cd-tagbar" aria-label="API areas"></nav>
+
+<section class="cd-hero" id="cd-hero">
+    <div class="cd-hero-main"><h2 class="cd-hero-title">{{title}}</h2><p class="cd-hero-lead">Loading the API description…</p></div>
+</section>
+<nav class="cd-launcher" id="cd-launcher" aria-label="Jump to an API area" hidden></nav>
+
+<main id="swagger-ui"></main>
+
+<div class="cd-search" id="cd-search" hidden>
+    <div class="cd-search-backdrop" data-close></div>
+    <div class="cd-search-panel" role="dialog" aria-modal="true" aria-label="Search endpoints">
+        <input type="search" id="cd-search-input" placeholder="Search by path, method, summary or tag..." autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="true" aria-controls="cd-search-results" aria-autocomplete="list">
+        <ul id="cd-search-results" role="listbox"></ul>
+        <footer class="cd-search-hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</footer>
+    </div>
+</div>
+
+<script src="{{base}}/swagger-ui/swagger-ui-bundle.js"></script>
+<script src="{{base}}/swagger-ui/swagger-ui-standalone-preset.js"></script>
+<script src="{{base}}/assets/emblems.js"></script>
+<script src="{{base}}/assets/hero.js"></script>
+<script src="{{base}}/assets/effects.js"></script>
+<script src="{{base}}/assets/calendoc.js"></script>
+</body>
+</html>
