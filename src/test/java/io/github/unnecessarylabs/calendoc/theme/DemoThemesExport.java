@@ -1,4 +1,4 @@
-package io.github.ozkangunduz.calendoc.theme;
+package io.github.unnecessarylabs.calendoc.theme;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 /**
  * Writes the built-in themes to demo/themes.json so the static demo page uses exactly the
  * library's definitions. Run from the project root:
- * {@code mvn -q test-compile exec:java -Dexec.classpathScope=test -Dexec.mainClass=io.github.ozkangunduz.calendoc.theme.DemoThemesExport}
+ * {@code mvn -q test-compile exec:java -Dexec.classpathScope=test -Dexec.mainClass=io.github.unnecessarylabs.calendoc.theme.DemoThemesExport}
  * or simply run main() from your IDE.
  */
 public final class DemoThemesExport {

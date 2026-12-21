@@ -1,10 +1,10 @@
-package io.github.ozkangunduz.calendoc.autoconfigure;
+package io.github.unnecessarylabs.calendoc.autoconfigure;
 
-import io.github.ozkangunduz.calendoc.theme.DateRule;
-import io.github.ozkangunduz.calendoc.theme.Hemisphere;
-import io.github.ozkangunduz.calendoc.theme.Palette;
-import io.github.ozkangunduz.calendoc.theme.Theme;
-import io.github.ozkangunduz.calendoc.theme.ThemeKind;
+import io.github.unnecessarylabs.calendoc.theme.DateRule;
+import io.github.unnecessarylabs.calendoc.theme.Hemisphere;
+import io.github.unnecessarylabs.calendoc.theme.Palette;
+import io.github.unnecessarylabs.calendoc.theme.Theme;
+import io.github.unnecessarylabs.calendoc.theme.ThemeKind;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.DayOfWeek;
@@ -65,16 +65,16 @@ public class CalendocProperties {
     private boolean serversBar = false;
 
     /** Which Swagger UI to serve: AUTO (the app's webjar if present, else the bundled copy), APP or BUNDLED. */
-    private io.github.ozkangunduz.calendoc.web.SwaggerUiLocator.Source swaggerUi =
-            io.github.ozkangunduz.calendoc.web.SwaggerUiLocator.Source.AUTO;
+    private io.github.unnecessarylabs.calendoc.web.SwaggerUiLocator.Source swaggerUi =
+            io.github.unnecessarylabs.calendoc.web.SwaggerUiLocator.Source.AUTO;
 
     /**
      * What to do with Swagger UI's well-known URLs (/swagger-ui.html, /swagger-ui/index.html):
      * FORWARD shows Calendoc at the same URL, REDIRECT sends the browser to calendoc.path, OFF leaves them alone.
      * Add ?classic to reach the original Swagger UI.
      */
-    private io.github.ozkangunduz.calendoc.web.SwaggerUiTakeoverFilter.Mode replaceSwaggerUi =
-            io.github.ozkangunduz.calendoc.web.SwaggerUiTakeoverFilter.Mode.FORWARD;
+    private io.github.unnecessarylabs.calendoc.web.SwaggerUiTakeoverFilter.Mode replaceSwaggerUi =
+            io.github.unnecessarylabs.calendoc.web.SwaggerUiTakeoverFilter.Mode.FORWARD;
 
     /** URLs taken over. Defaults to springdoc.swagger-ui.path, /swagger-ui.html, /swagger-ui and /swagger-ui/index.html. */
     private List<String> replacePaths = new ArrayList<>();
@@ -257,13 +257,13 @@ public class CalendocProperties {
     public void setAnimationSwitcher(boolean animationSwitcher) { this.animationSwitcher = animationSwitcher; }
     public boolean isServersBar() { return serversBar; }
     public void setServersBar(boolean serversBar) { this.serversBar = serversBar; }
-    public io.github.ozkangunduz.calendoc.web.SwaggerUiLocator.Source getSwaggerUi() { return swaggerUi; }
-    public void setSwaggerUi(io.github.ozkangunduz.calendoc.web.SwaggerUiLocator.Source swaggerUi) { this.swaggerUi = swaggerUi; }
+    public io.github.unnecessarylabs.calendoc.web.SwaggerUiLocator.Source getSwaggerUi() { return swaggerUi; }
+    public void setSwaggerUi(io.github.unnecessarylabs.calendoc.web.SwaggerUiLocator.Source swaggerUi) { this.swaggerUi = swaggerUi; }
     public Font getFont() { return font; }
     public String getDocExpansion() { return docExpansion; }
     public void setDocExpansion(String docExpansion) { this.docExpansion = docExpansion; }
-    public io.github.ozkangunduz.calendoc.web.SwaggerUiTakeoverFilter.Mode getReplaceSwaggerUi() { return replaceSwaggerUi; }
-    public void setReplaceSwaggerUi(io.github.ozkangunduz.calendoc.web.SwaggerUiTakeoverFilter.Mode replaceSwaggerUi) { this.replaceSwaggerUi = replaceSwaggerUi; }
+    public io.github.unnecessarylabs.calendoc.web.SwaggerUiTakeoverFilter.Mode getReplaceSwaggerUi() { return replaceSwaggerUi; }
+    public void setReplaceSwaggerUi(io.github.unnecessarylabs.calendoc.web.SwaggerUiTakeoverFilter.Mode replaceSwaggerUi) { this.replaceSwaggerUi = replaceSwaggerUi; }
     public List<String> getReplacePaths() { return replacePaths; }
     public void setReplacePaths(List<String> replacePaths) { this.replacePaths = replacePaths; }
     public java.time.LocalDate getDate() { return date; }

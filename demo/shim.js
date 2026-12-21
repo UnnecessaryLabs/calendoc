@@ -1,6 +1,6 @@
 /*
  * Demo backend: answers the requests the Calendoc page would send to a Spring Boot app.
- * The theme logic mirrors io.github.ozkangunduz.calendoc.theme.ThemeResolver.
+ * The theme logic mirrors io.github.unnecessarylabs.calendoc.theme.ThemeResolver.
  */
 (function () {
     'use strict';
@@ -85,7 +85,7 @@
         return b >= a ? b - a + 1 : 366 - a + b + 1;
     }
 
-    // same groups as io.github.ozkangunduz.calendoc.theme.Region
+    // same groups as io.github.unnecessarylabs.calendoc.theme.Region
     var REGIONS = {
         EUROPE: ['AT', 'BE', 'CH', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'GR', 'IE', 'IT', 'NL', 'NO', 'PL', 'PT', 'SE'],
         NORTH_AMERICA: ['CA', 'MX', 'US'],
@@ -156,7 +156,7 @@
             links: st.links ? [
                 { type: 'teams', label: 'Teams channel', url: 'https://teams.microsoft.com/' },
                 { type: 'email', label: 'Mail the team', url: 'mailto:hello@corner-cafe.example' },
-                { type: 'github', label: 'Repository', url: 'https://github.com/Ozkan-Gunduz/calendoc' }
+                { type: 'github', label: 'Repository', url: 'https://github.com/UnnecessaryLabs/calendoc' }
             ] : [],
             serversBar: false,
             docExpansion: 'none',

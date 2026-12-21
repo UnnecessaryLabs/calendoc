@@ -1,4 +1,4 @@
-package io.github.ozkangunduz.calendoc.theme;
+package io.github.unnecessarylabs.calendoc.theme;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;

@@ -1,4 +1,4 @@
-package io.github.ozkangunduz.calendoc.web;
+package io.github.unnecessarylabs.calendoc.web;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

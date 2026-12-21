@@ -1,13 +1,13 @@
-package io.github.ozkangunduz.calendoc.theme;
+package io.github.unnecessarylabs.calendoc.theme;
 
 import java.time.DayOfWeek;
 import java.util.List;
 
-import static io.github.ozkangunduz.calendoc.theme.DateRule.day;
-import static io.github.ozkangunduz.calendoc.theme.DateRule.fixed;
-import static io.github.ozkangunduz.calendoc.theme.DateRule.nthWeekday;
-import static io.github.ozkangunduz.calendoc.theme.ThemeKind.HOLIDAY;
-import static io.github.ozkangunduz.calendoc.theme.ThemeKind.SEASON;
+import static io.github.unnecessarylabs.calendoc.theme.DateRule.day;
+import static io.github.unnecessarylabs.calendoc.theme.DateRule.fixed;
+import static io.github.unnecessarylabs.calendoc.theme.DateRule.nthWeekday;
+import static io.github.unnecessarylabs.calendoc.theme.ThemeKind.HOLIDAY;
+import static io.github.unnecessarylabs.calendoc.theme.ThemeKind.SEASON;
 
 /**
  * Themes shipped with Calendoc.

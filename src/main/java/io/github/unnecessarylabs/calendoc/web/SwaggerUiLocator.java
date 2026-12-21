@@ -1,4 +1,4 @@
-package io.github.ozkangunduz.calendoc.web;
+package io.github.unnecessarylabs.calendoc.web;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
