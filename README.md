@@ -10,9 +10,14 @@ a shorter road to your endpoints, and a few well-behaved animations.
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.unnecessarylabs/calendoc-spring-boot-starter?label=Maven%20Central)](https://central.sonatype.com/artifact/io.github.unnecessarylabs/calendoc-spring-boot-starter)
 [![CI](https://github.com/UnnecessaryLabs/calendoc/actions/workflows/ci.yml/badge.svg)](https://github.com/UnnecessaryLabs/calendoc/actions/workflows/ci.yml)
 [![Swagger UI compatibility](https://github.com/UnnecessaryLabs/calendoc/actions/workflows/ui-compat.yml/badge.svg)](https://github.com/UnnecessaryLabs/calendoc/actions/workflows/ui-compat.yml)
-[![Java 17+](https://img.shields.io/badge/Java-17%2B-orange)](#compatibility)
-[![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.x-6db33f)](#compatibility)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Java 17+](https://rozet.dev/b/java/17%2B?i=openjdk&c=e76f00,1f2937&lang=en)](#compatibility)
+[![Spring Boot 3.x](https://rozet.dev/b/spring_boot/3.x?i=spring&c=6db33f,1f2937&lang=en)](#compatibility)
+[![Apache 2.0](https://rozet.dev/b/license/apache_2.0?c=2674a4,1f2937&lang=en)](LICENSE)
+
+[![100% unnecessary](https://rozet.dev/b/100%25/unnecessary?c=ef476f,2b2d6e&lang=en)](https://github.com/UnnecessaryLabs)
+[![Çay ile derlendi](https://rozet.dev/badges/cay-ile-derlendi.svg)](https://rozet.dev)
+[![İzmir'de üretilmiştir](https://rozet.dev/badges/izmirde-uretilmistir.svg)](https://rozet.dev)
+[![Hol up!!!](https://rozet.dev/badges/hol-up.svg)](#animations)
 
 **[▶ Live demo](https://unnecessarylabs.github.io/calendoc/demo/)**: time-travel to any date and watch the docs change.
 
