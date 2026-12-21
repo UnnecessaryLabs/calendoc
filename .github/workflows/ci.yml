@@ -19,3 +19,34 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - run: mvn -B verify
+
+  # Calendoc inside a real application, declared before the app's own springdoc (the order that broke 0.1.0).
+  springdoc-compat:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { boot: '3.5.16', springdoc: '2.9.0' }
+          - { boot: '3.5.16', springdoc: '2.8.9' }
+          - { boot: '3.4.7',  springdoc: '2.8.5' }
+          - { boot: '3.3.13', springdoc: '2.6.0' }
+          - { boot: '3.5.16', springdoc: 'none' }
+    name: Boot ${{ matrix.boot }} + springdoc ${{ matrix.springdoc }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Install Calendoc locally
+        run: mvn -B -q install -DskipTests
+      - name: Run the sample application's tests
+        working-directory: compat/springdoc
+        run: |
+          VERSION=$(mvn -B -q -f ../../pom.xml help:evaluate -Dexpression=project.version -DforceStdout)
+          ARGS="-Dboot.version=${{ matrix.boot }} -Dcalendoc.version=$VERSION"
+          if [ "${{ matrix.springdoc }}" = "none" ]; then ARGS="$ARGS -Dno-springdoc"; else ARGS="$ARGS -Dspringdoc.version=${{ matrix.springdoc }}"; fi
+          mvn -B verify $ARGS

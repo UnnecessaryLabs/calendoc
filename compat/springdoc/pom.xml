@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A small application that uses Calendoc the way a real project does: Calendoc is declared BEFORE the
+  app's own springdoc, which is exactly the order that broke 0.1.0. CI runs it against several
+  Spring Boot / springdoc pairs, and once without springdoc at all (-Pno-springdoc).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>${boot.version}</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>compat</groupId>
+    <artifactId>calendoc-springdoc-compat</artifactId>
+    <version>1</version>
+
+    <properties>
+        <java.version>17</java.version>
+        <boot.version>3.5.16</boot.version>
+        <springdoc.version>2.9.0</springdoc.version>
+        <calendoc.version>0.2.0-SNAPSHOT</calendoc.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.ozkan-gunduz</groupId>
+            <artifactId>calendoc-spring-boot-starter</artifactId>
+            <version>${calendoc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <profiles>
+        <profile>
+            <id>with-springdoc</id>
+            <activation>
+                <property><name>!no-springdoc</name></property>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>org.springdoc</groupId>
+                    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                    <version>${springdoc.version}</version>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
+</project>

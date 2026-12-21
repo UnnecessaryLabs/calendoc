@@ -60,6 +60,10 @@ starting with a wall of description, then a servers bar, *then* (eventually) you
 
 **1. Add the dependency**
 
+Calendoc reads the OpenAPI document that [springdoc-openapi](https://springdoc.org) generates. Most
+Swagger projects already have springdoc. If yours doesn't, add `springdoc-openapi-starter-webmvc-ui`
+(or `-api`) next to Calendoc. Calendoc never brings its own springdoc, so your version is always the one used.
+
 <details open>
 <summary>Maven</summary>
 
@@ -67,7 +71,7 @@ starting with a wall of description, then a servers bar, *then* (eventually) you
 <dependency>
     <groupId>io.github.ozkan-gunduz</groupId>
     <artifactId>calendoc-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 </dependency>
 ```
 </details>
@@ -76,7 +80,7 @@ starting with a wall of description, then a servers bar, *then* (eventually) you
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.0")
+implementation("io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.1")
 ```
 </details>
 
@@ -84,7 +88,7 @@ implementation("io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.0")
 <summary>Gradle (Groovy DSL)</summary>
 
 ```groovy
-implementation 'io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.0'
+implementation 'io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.1'
 ```
 </details>
 
@@ -112,8 +116,12 @@ existing rules for that URL still apply.
 <details>
 <summary><b>Already using springdoc or a specific Swagger UI version?</b> Keep it.</summary>
 
-Calendoc depends only on springdoc's **API** module. If your app declares springdoc itself, your
-version wins (Maven's nearest-wins rule).
+Calendoc doesn't bring springdoc at all, so whatever version your app declares is the only one on
+the classpath. CI starts a sample app on several Spring Boot and springdoc versions to keep it that way.
+(0.1.0 did bring springdoc 2.9.0, which could clash with an app's own springdoc. Use 0.1.1 or later.)
+
+No springdoc and no `calendoc.api-docs-path`? Calendoc logs a warning at startup instead of
+showing an empty page without explanation.
 
 For Swagger UI:
 
@@ -488,7 +496,7 @@ Theme hackathonWeek() {
 |---|---|
 | Java | 17+ |
 | Spring Boot | 3.x, Spring MVC (servlet). WebFlux is on the roadmap |
-| springdoc-openapi | 2.x (yours wins if you declare it) |
+| springdoc-openapi | 2.x, your own (required; Calendoc doesn't bring one). Checked with 2.6.0, 2.8.5, 2.8.9 and 2.9.0 |
 | Swagger UI | 5.x (yours if present, else the bundled 5.32.5). Checked against 5.17.14, 5.18.2, 5.32.5 and the newest 5.x every week |
 | Browsers | Current Chrome, Edge, Firefox, Safari |
 

@@ -20,6 +20,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
+import org.springframework.util.ClassUtils;
 import org.springframework.web.servlet.DispatcherServlet;
 
 import java.time.Clock;
@@ -64,8 +65,18 @@ public class CalendocAutoConfiguration {
                 : environment.getProperty("spring.application.name", "API Documentation");
         String apiDocs = properties.getApiDocsPath() != null ? properties.getApiDocsPath()
                 : environment.getProperty("springdoc.api-docs.path", "/v3/api-docs");
+        if (properties.getApiDocsPath() == null && !springdocPresent()) {
+            log.warn("Calendoc found no springdoc on the classpath, so {} will probably not exist and the page will be empty. "
+                    + "Add org.springdoc:springdoc-openapi-starter-webmvc-ui (or -api), "
+                    + "or point calendoc.api-docs-path at your OpenAPI document.", apiDocs);
+        }
         log.info("Calendoc is available at {}", properties.getPath());
         return new CalendocService(properties, registry, effectiveClock, title, apiDocs);
+    }
+
+    private static boolean springdocPresent() {
+        return ClassUtils.isPresent("org.springdoc.core.configuration.SpringDocConfiguration",
+                CalendocAutoConfiguration.class.getClassLoader());
     }
 
     @Bean

@@ -71,14 +71,15 @@
             <optional>true</optional>
         </dependency>
         <!--
-          Generates /v3/api-docs. Only the API part: if the app declares springdoc itself (api or ui starter),
-          Maven's nearest-wins rule picks the app's version. Swagger UI comes from the app's webjar when present,
-          otherwise from the copy bundled at build time (see maven-dependency-plugin below).
+          springdoc generates /v3/api-docs. Optional on purpose: the application brings its own springdoc
+          (api or ui starter, any 2.x version) and Calendoc never forces a version on it. Mixing two springdoc
+          versions breaks startup, so we only compile against it.
         -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
             <version>${springdoc.version}</version>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
