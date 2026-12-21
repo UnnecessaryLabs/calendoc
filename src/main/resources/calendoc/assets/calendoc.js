@@ -203,6 +203,13 @@
                 if (!opts.spec && !opts.url && !(opts.urls && opts.urls.length)) {
                     opts.url = cfg.swaggerConfigUrl.replace(/\/swagger-config$/, '');
                 }
+                // With a single group (one GroupedOpenApi bean, or one springdoc.swagger-ui.urls entry) springdoc
+                // sends only "urls". Only the multi-API top bar loads "urls", so hand that one URL over directly.
+                if (!opts.spec && !opts.url && opts.urls && opts.urls.length === 1) {
+                    opts.url = opts.urls[0].url;
+                    delete opts.urls;
+                    delete opts['urls.primaryName'];
+                }
                 // groups start collapsed unless springdoc's own doc-expansion says otherwise
                 if (!opts.docExpansion) opts.docExpansion = cfg.docExpansion || 'none';
                 var multi = opts.urls && opts.urls.length > 1;

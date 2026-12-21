@@ -71,7 +71,7 @@ Swagger projects already have springdoc. If yours doesn't, add `springdoc-openap
 <dependency>
     <groupId>io.github.ozkan-gunduz</groupId>
     <artifactId>calendoc-spring-boot-starter</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
 </dependency>
 ```
 </details>
@@ -80,7 +80,7 @@ Swagger projects already have springdoc. If yours doesn't, add `springdoc-openap
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.1")
+implementation("io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.2")
 ```
 </details>
 
@@ -88,7 +88,7 @@ implementation("io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.1")
 <summary>Gradle (Groovy DSL)</summary>
 
 ```groovy
-implementation 'io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.1'
+implementation 'io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.2'
 ```
 </details>
 

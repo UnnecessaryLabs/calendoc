@@ -112,6 +112,14 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
     check('Off mode removes animations', page.evaluate("!document.querySelector('.cd-effects-canvas')"))
 
+    # springdoc with one GroupedOpenApi sends only "urls"; the page must still load it
+    page.goto('file://' + page_file + '?groups=1')
+    try:
+        page.wait_for_selector('#swagger-ui .opblock-tag', timeout=20000)
+        check('A single springdoc group loads', True)
+    except Exception as e:
+        check('A single springdoc group loads', False, str(e))
+
     check('No JavaScript errors', not errors, '; '.join(errors[:3]))
     browser.close()
 

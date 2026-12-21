@@ -183,7 +183,14 @@
             return json(demo.config(m ? decodeURIComponent(m[1]) : null));
         }
         if (url.indexOf('demo/swagger-config') === 0) {
+            // ?groups=1 mimics springdoc with a single GroupedOpenApi: only "urls", no "url" or "spec"
+            if (/[?&]groups=1/.test(location.search)) {
+                return json({ urls: [{ url: 'demo/group-cafe.json', name: 'cafe' }], 'urls.primaryName': 'cafe', validatorUrl: null });
+            }
             return json({ spec: SPEC, defaultModelsExpandDepth: 0, validatorUrl: null });
+        }
+        if (url.indexOf('demo/group-cafe.json') === 0) {
+            return json(SPEC);
         }
         return realFetch(input, init);
     };

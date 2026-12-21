@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+### Fixed
+- **"No API definition provided" with springdoc groups.** When springdoc has a single group (one
+  `GroupedOpenApi` bean or one `springdoc.swagger-ui.urls` entry), it lists the document only under
+  `urls`. Calendoc's page now loads it.
+
 ## 0.1.1
 
 ### Fixed
