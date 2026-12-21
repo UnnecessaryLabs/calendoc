@@ -1,12 +1,12 @@
-package io.github.ozkangunduz.calendoc.autoconfigure;
+package io.github.unnecessarylabs.calendoc.autoconfigure;
 
-import io.github.ozkangunduz.calendoc.theme.BuiltInThemes;
-import io.github.ozkangunduz.calendoc.theme.Theme;
-import io.github.ozkangunduz.calendoc.theme.ThemeRegistry;
-import io.github.ozkangunduz.calendoc.web.CalendocController;
-import io.github.ozkangunduz.calendoc.web.CalendocService;
-import io.github.ozkangunduz.calendoc.web.SwaggerUiLocator;
-import io.github.ozkangunduz.calendoc.web.SwaggerUiTakeoverFilter;
+import io.github.unnecessarylabs.calendoc.theme.BuiltInThemes;
+import io.github.unnecessarylabs.calendoc.theme.Theme;
+import io.github.unnecessarylabs.calendoc.theme.ThemeRegistry;
+import io.github.unnecessarylabs.calendoc.web.CalendocController;
+import io.github.unnecessarylabs.calendoc.web.CalendocService;
+import io.github.unnecessarylabs.calendoc.web.SwaggerUiLocator;
+import io.github.unnecessarylabs.calendoc.web.SwaggerUiTakeoverFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0
+
+### Changed
+- **New home: [UnnecessaryLabs](https://github.com/UnnecessaryLabs).** The Maven coordinates are now
+  `io.github.unnecessarylabs:calendoc-spring-boot-starter`, and the Java packages moved from
+  `io.github.ozkangunduz.calendoc` to `io.github.unnecessarylabs.calendoc`.
+  The old coordinates get a relocation POM, so Maven tells anyone still using them where Calendoc went.
+  Configuration (`calendoc.*`) is unchanged.
+
+### Upgrading from 0.1.x
+- Change the `groupId` to `io.github.unnecessarylabs`.
+- Only if you referenced Calendoc classes in code (custom `Theme` beans, `DateRule`, …): replace
+  `io.github.ozkangunduz.calendoc` with `io.github.unnecessarylabs.calendoc` in your imports.
+
 ## 0.1.2
 
 ### Fixed

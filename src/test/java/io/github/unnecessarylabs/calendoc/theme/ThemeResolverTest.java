@@ -1,4 +1,4 @@
-package io.github.ozkangunduz.calendoc.theme;
+package io.github.unnecessarylabs.calendoc.theme;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

@@ -7,14 +7,16 @@
 A Spring Boot starter that gives your API docs a theme for every season and special day,
 a shorter road to your endpoints, and a few well-behaved animations.
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.ozkan-gunduz/calendoc-spring-boot-starter?label=Maven%20Central)](https://central.sonatype.com/artifact/io.github.ozkan-gunduz/calendoc-spring-boot-starter)
-[![CI](https://github.com/Ozkan-Gunduz/calendoc/actions/workflows/ci.yml/badge.svg)](https://github.com/Ozkan-Gunduz/calendoc/actions/workflows/ci.yml)
-[![Swagger UI compatibility](https://github.com/Ozkan-Gunduz/calendoc/actions/workflows/ui-compat.yml/badge.svg)](https://github.com/Ozkan-Gunduz/calendoc/actions/workflows/ui-compat.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.unnecessarylabs/calendoc-spring-boot-starter?label=Maven%20Central)](https://central.sonatype.com/artifact/io.github.unnecessarylabs/calendoc-spring-boot-starter)
+[![CI](https://github.com/UnnecessaryLabs/calendoc/actions/workflows/ci.yml/badge.svg)](https://github.com/UnnecessaryLabs/calendoc/actions/workflows/ci.yml)
+[![Swagger UI compatibility](https://github.com/UnnecessaryLabs/calendoc/actions/workflows/ui-compat.yml/badge.svg)](https://github.com/UnnecessaryLabs/calendoc/actions/workflows/ui-compat.yml)
 [![Java 17+](https://img.shields.io/badge/Java-17%2B-orange)](#compatibility)
 [![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.x-6db33f)](#compatibility)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-**[▶ Live demo](https://ozkan-gunduz.github.io/calendoc/demo/)**: time-travel to any date and watch the docs change.
+**[▶ Live demo](https://unnecessarylabs.github.io/calendoc/demo/)**: time-travel to any date and watch the docs change.
+
+<sub>An <a href="https://github.com/UnnecessaryLabs">Unnecessary Labs</a> project: things nobody asked for, built with care.</sub>
 
 <img src="docs/screenshots/calendoc-christmas.gif" alt="Calendoc in December: snow falls and a sleigh flies across the page" width="800">
 
@@ -60,6 +62,9 @@ starting with a wall of description, then a servers bar, *then* (eventually) you
 
 **1. Add the dependency**
 
+> Calendoc moved to `io.github.unnecessarylabs` in 0.2.0. Coming from `io.github.ozkan-gunduz`? Change
+> the `groupId`; see the [changelog](CHANGELOG.md) for the details.
+
 Calendoc reads the OpenAPI document that [springdoc-openapi](https://springdoc.org) generates. Most
 Swagger projects already have springdoc. If yours doesn't, add `springdoc-openapi-starter-webmvc-ui`
 (or `-api`) next to Calendoc. Calendoc never brings its own springdoc, so your version is always the one used.
@@ -69,9 +74,9 @@ Swagger projects already have springdoc. If yours doesn't, add `springdoc-openap
 
 ```xml
 <dependency>
-    <groupId>io.github.ozkan-gunduz</groupId>
+    <groupId>io.github.unnecessarylabs</groupId>
     <artifactId>calendoc-spring-boot-starter</artifactId>
-    <version>0.1.2</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 </details>
@@ -80,7 +85,7 @@ Swagger projects already have springdoc. If yours doesn't, add `springdoc-openap
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.2")
+implementation("io.github.unnecessarylabs:calendoc-spring-boot-starter:0.2.0")
 ```
 </details>
 
@@ -88,7 +93,7 @@ implementation("io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.2")
 <summary>Gradle (Groovy DSL)</summary>
 
 ```groovy
-implementation 'io.github.ozkan-gunduz:calendoc-spring-boot-starter:0.1.2'
+implementation 'io.github.unnecessarylabs:calendoc-spring-boot-starter:0.2.0'
 ```
 </details>
 

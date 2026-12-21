@@ -1,4 +1,4 @@
-package io.github.ozkangunduz.calendoc.autoconfigure;
+package io.github.unnecessarylabs.calendoc.autoconfigure;
 
 /** Where animations play. Visitors can switch modes from the header when allowed. */
 public enum AnimationMode {

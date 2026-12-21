@@ -1,4 +1,4 @@
-package io.github.ozkangunduz.calendoc.web;
+package io.github.unnecessarylabs.calendoc.web;
 
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;

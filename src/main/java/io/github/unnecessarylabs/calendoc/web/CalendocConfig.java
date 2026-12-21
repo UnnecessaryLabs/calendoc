@@ -1,6 +1,6 @@
-package io.github.ozkangunduz.calendoc.web;
+package io.github.unnecessarylabs.calendoc.web;
 
-import io.github.ozkangunduz.calendoc.theme.Palette;
+import io.github.unnecessarylabs.calendoc.theme.Palette;
 
 import java.util.List;
 

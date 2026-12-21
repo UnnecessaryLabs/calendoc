@@ -1,10 +1,10 @@
-package io.github.ozkangunduz.calendoc.web;
+package io.github.unnecessarylabs.calendoc.web;
 
-import io.github.ozkangunduz.calendoc.autoconfigure.CalendocProperties;
-import io.github.ozkangunduz.calendoc.theme.ResolvedTheme;
-import io.github.ozkangunduz.calendoc.theme.ThemeKind;
-import io.github.ozkangunduz.calendoc.theme.ThemeRegistry;
-import io.github.ozkangunduz.calendoc.theme.ThemeResolver;
+import io.github.unnecessarylabs.calendoc.autoconfigure.CalendocProperties;
+import io.github.unnecessarylabs.calendoc.theme.ResolvedTheme;
+import io.github.unnecessarylabs.calendoc.theme.ThemeKind;
+import io.github.unnecessarylabs.calendoc.theme.ThemeRegistry;
+import io.github.unnecessarylabs.calendoc.theme.ThemeResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

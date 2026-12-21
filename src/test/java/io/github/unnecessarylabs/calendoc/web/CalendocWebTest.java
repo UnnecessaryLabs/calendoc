@@ -1,4 +1,4 @@
-package io.github.ozkangunduz.calendoc.web;
+package io.github.unnecessarylabs.calendoc.web;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
