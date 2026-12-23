@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- The version chip no longer shows "vv0" when the API version already starts with "v".
+
 ## 0.2.0
 
 ### Changed

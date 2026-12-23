@@ -129,7 +129,7 @@
         el.innerHTML =
             '<div class="cd-hero-main">' +
             '<h2 class="cd-hero-title">' + esc(info.title || opts.title || 'API') +
-            (info.version ? ' <span class="cd-chip">v' + esc(info.version) + '</span>' : '') + '</h2>' +
+            (info.version ? ' <span class="cd-chip">' + esc(/^v/i.test(info.version) ? info.version : 'v' + info.version) + '</span>' : '') + '</h2>' +
             '<div class="cd-hero-lead">' + markdown(parts.lead) + '</div>' +
             (parts.rest ? '<div class="cd-hero-more" id="cd-hero-more" hidden>' + markdown(parts.rest) + '</div>' : '') +
             ((parts.rest || pills.length) ? '<div class="cd-hero-foot">' +
