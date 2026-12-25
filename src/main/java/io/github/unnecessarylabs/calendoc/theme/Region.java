@@ -57,7 +57,9 @@ public enum Region {
                     if (r.get() == ALL) all = true;
                     out.addAll(r.get().countries());
                 } else {
-                    out.add(e.trim().toUpperCase(Locale.ROOT));
+                    String code = e.trim().toUpperCase(Locale.ROOT);
+                    // YAML reads an unquoted NO (Norway) as the boolean false
+                    out.add(code.equals("FALSE") ? "NO" : code);
                 }
             }
         }

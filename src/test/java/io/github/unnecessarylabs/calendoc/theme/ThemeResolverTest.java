@@ -110,6 +110,13 @@ class ThemeResolverTest {
     }
 
     @Test
+    void norwaySurvivesYaml() {
+        // an unquoted NO in YAML arrives as "false"
+        assertThat(resolve(List.of("false"), "2026-05-17")).isEqualTo("no-constitution-day");
+        assertThat(resolve(List.of("NO"), "2026-05-17")).isEqualTo("no-constitution-day");
+    }
+
+    @Test
     void kingsDayMovesWhenItFallsOnSunday() {
         assertThat(resolve(List.of("NL"), "2025-04-26")).isEqualTo("nl-kings-day");
         assertThat(resolve(List.of("NL"), "2025-04-27")).isEqualTo("spring");

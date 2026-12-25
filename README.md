@@ -67,13 +67,6 @@ starting with a wall of description, then a servers bar, *then* (eventually) you
 
 **1. Add the dependency**
 
-> Calendoc moved to `io.github.unnecessarylabs` in 0.2.0. Coming from `io.github.ozkan-gunduz`? Change
-> the `groupId`; see the [changelog](CHANGELOG.md) for the details.
-
-Calendoc reads the OpenAPI document that [springdoc-openapi](https://springdoc.org) generates. Most
-Swagger projects already have springdoc. If yours doesn't, add `springdoc-openapi-starter-webmvc-ui`
-(or `-api`) next to Calendoc. Calendoc never brings its own springdoc, so your version is always the one used.
-
 <details open>
 <summary>Maven</summary>
 
@@ -100,6 +93,28 @@ implementation("io.github.unnecessarylabs:calendoc-spring-boot-starter:0.2.0")
 ```groovy
 implementation 'io.github.unnecessarylabs:calendoc-spring-boot-starter:0.2.0'
 ```
+</details>
+
+<details>
+<summary><b>No springdoc in your project yet?</b> Add it too.</summary>
+
+Calendoc reads the OpenAPI document that [springdoc-openapi](https://springdoc.org) generates. Most
+Swagger projects already have it. If yours doesn't:
+
+```xml
+<dependency>
+    <groupId>org.springdoc</groupId>
+    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+    <version>2.9.0</version>
+</dependency>
+```
+</details>
+
+<details>
+<summary><b>Coming from <code>io.github.ozkan-gunduz</code> (0.1.x)?</b> Change the groupId.</summary>
+
+Calendoc moved to `io.github.unnecessarylabs` in 0.2.0. Replace the old dependency, don't keep both.
+See the [changelog](CHANGELOG.md) for the details.
 </details>
 
 **2. Start your app.** No configuration needed.
@@ -222,7 +237,7 @@ codes, regions, or both (see [National days](#national-days)).
 
 ### National days
 
-24 countries, 33 days, one setting. Mix ISO country codes and regions as you like:
+23 countries, 33 days, one setting. Mix ISO country codes and regions as you like:
 
 ```yaml
 calendoc:
@@ -240,7 +255,8 @@ calendoc:
 | `AMERICAS` | AR, BR, CA, MX, US |
 | `ALL` | every country above, plus any in your own themes |
 
-Türkiye (`TR`) isn't in a region: add it by its code. Region names are case-insensitive, and
+Türkiye (`TR`) isn't in a region: add it by its code. Only Norway? Write `"NO"` in quotes, because YAML
+reads a bare `NO` as `false`. Region names are case-insensitive, and
 `north-america` works as well as `NORTH_AMERICA`.
 
 Every national day gets its flag's colours, a badge inspired by the flag, and a garland of pennants
@@ -532,6 +548,17 @@ logos and the much shorter road to your endpoints.
 
 **Is Swagger UI still in there?**
 All of it: try-it-out, schemas, authorize. Calendoc changes how you get there, not what you can do.
+
+**The title says "OpenAPI definition v0". Where do I change it?**
+In your app. That is springdoc's default when no title is set. Define an `OpenAPI` bean:
+
+```java
+@Bean
+OpenAPI openAPI() {
+    return new OpenAPI().info(new Info().title("Corner Café API").version("1.3.0")
+            .description("Browse the menu, order coffee and collect loyalty stamps."));
+}
+```
 
 **Can I still reach the plain Swagger UI?**
 `/swagger-ui/index.html?classic`, if your app has springdoc's UI module.

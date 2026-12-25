@@ -4,6 +4,7 @@
 
 ### Fixed
 - The version chip no longer shows "vv0" when the API version already starts with "v".
+- `countries: [NO]` works without quotes. YAML turns a bare `NO` into `false`, so Norway was ignored.
 
 ## 0.2.0
 
